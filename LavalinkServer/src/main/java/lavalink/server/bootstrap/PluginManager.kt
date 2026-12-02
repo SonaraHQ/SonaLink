@@ -1,7 +1,8 @@
 package lavalink.server.bootstrap
 
 import dev.arbjerg.lavalink.protocol.v4.Version
-import nl.adaptivity.xmlutil.core.KtXmlReader
+import javax.xml.parsers.DocumentBuilderFactory
+import org.w3c.dom.Element
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.boot.autoconfigure.SpringBootApplication
@@ -102,19 +103,23 @@ class PluginManager(val config: PluginsConfig) {
             return
         }
 
-        val metadata: Metadata
-        conn.inputStream.use {
-            metadata = xml.decodeFromReader(Metadata.serializer(), KtXmlReader(it))
+        val versioning = conn.inputStream.use {
+            val factory = DocumentBuilderFactory.newInstance()
+            factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)
+            factory.newDocumentBuilder().parse(it).getElementsByTagName("versioning").item(0)
         }
+        if (versioning !is Element) return
 
         val current = Version.fromSemver(declaration.version)
-        var latest = metadata.versioning.latest
-        if (latest.isEmpty()) {
-            latest = metadata.versioning.release
-        }
-        if (latest.isEmpty()) {
-            latest = (metadata.versioning.versions.lastOrNull() ?: "")
-        }
+        val latestNode = versioning.getElementsByTagName("latest").item(0)
+        val releaseNode = versioning.getElementsByTagName("release").item(0)
+        val versions = versioning.getElementsByTagName("version")
+        val latest = when {
+            latestNode != null && latestNode.textContent.isNotBlank() -> latestNode.textContent
+            releaseNode != null && releaseNode.textContent.isNotBlank() -> releaseNode.textContent
+            versions.length > 0 -> versions.item(versions.length - 1).textContent
+            else -> return
+        }.trim()
 
         if (latest.isEmpty()) {
             return

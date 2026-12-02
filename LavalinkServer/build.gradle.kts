@@ -35,7 +35,6 @@ kotlin {
     sourceSets {
         all {
             languageSettings.optIn("kotlinx.serialization.ExperimentalSerializationApi")
-            languageSettings.optIn("nl.adaptivity.xmlutil.ExperimentalXmlUtilApi")
         }
     }
 }
@@ -49,9 +48,6 @@ configurations {
 dependencies {
     implementation(projects.protocol)
     implementation(projects.pluginApi)
-
-    implementation(libs.xmlutil.jdk)
-    implementation(libs.xmlutil.serialization)
 
     implementation(libs.bundles.metrics)
     implementation(libs.spring.cloud.config)
@@ -77,10 +73,6 @@ dependencies {
     implementation(libs.kotlin.reflect)
     implementation(libs.logback)
     implementation(libs.sentry.logback)
-    implementation(libs.oshi) {
-        // This version of SLF4J does not recognise Logback 1.2.3
-        exclude(group = "org.slf4j", module = "slf4j-api")
-    }
 
     testImplementation(libs.spring.boot.test)
     testImplementation(libs.spring.boot.webmvc.test)

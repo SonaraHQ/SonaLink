@@ -80,12 +80,8 @@ fun VersionCatalogBuilder.common() {
 
     library("kotlinx-serialization-json", "org.jetbrains.kotlinx", "kotlinx-serialization-json").version("1.13.0")
 
-    library("xmlutil-jdk", "io.github.pdvrieze.xmlutil", "core-jdk").version("1.0.2")
-    library("xmlutil-serialization", "io.github.pdvrieze.xmlutil", "serialization-jvm").version("1.0.2")
-
     library("logback", "ch.qos.logback", "logback-classic").version("1.6.8")
     library("sentry-logback", "io.sentry", "sentry-logback").version("8.66.0")
-    library("oshi", "com.github.oshi", "oshi-core").version("7.8.1")
 }
 
 fun VersionCatalogBuilder.other() {

@@ -27,7 +27,8 @@ import lavalink.server.player.AudioLossCounter
 import org.slf4j.LoggerFactory
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.RestController
-import oshi.SystemInfo
+import com.sun.management.OperatingSystemMXBean
+import java.lang.management.ManagementFactory
 import kotlin.Exception
 
 @RestController
@@ -38,12 +39,7 @@ class StatsCollector(val socketServer: SocketServer) {
         private const val CPU_STATS_REFRESH_INTERVAL_MS = 30000
     }
 
-    private val si = SystemInfo()
-    private val hal get() = si.hardware
-    private val os get() = si.operatingSystem
-
-    private var prevTicks: LongArray? = null
-    private val ticksLock = Any()
+    private val osBean = ManagementFactory.getPlatformMXBean(OperatingSystemMXBean::class.java)
 
     @Volatile
     private var cachedCpu: Cpu? = null
@@ -53,8 +49,8 @@ class StatsCollector(val socketServer: SocketServer) {
 
 
     // Baseline for cpu stats calcs
-    private var prevUpTimeMs: Long = 0L
-    private var prevCpuTimeMs: Long = 0L
+    private var prevWallTimeNs: Long = 0L
+    private var prevCpuTimeNs: Long = 0L
 
     /**
      * Gets or updates the cached CPU stats, depending on last update and cpu stats refresh interval
@@ -82,44 +78,21 @@ class StatsCollector(val socketServer: SocketServer) {
      * Calculate of system and process CPU load.
      */
     private fun performCpuStatsCalculation(): Cpu {
-        val systemLoad: Double
-        synchronized(ticksLock) {
-            val currentSystemTicks = hal.processor.systemCpuLoadTicks
-            systemLoad = if (prevTicks == null) {
-                0.0
-            } else {
-                hal.processor.getSystemCpuLoadBetweenTicks(prevTicks!!)
-            }
-            prevTicks = currentSystemTicks
-        }
+        val cores = osBean.availableProcessors
+        val systemLoad = osBean.cpuLoad
+        val currentWallTimeNs = System.nanoTime()
+        val currentCpuTimeNs = osBean.processCpuTime
 
         var processLoadNormalized = 0.0
-        val process = os.getProcess(os.processId)
-        if (process == null) {
-            log.warn("Cannot calculate CPU load: process is null for PID {}.", os.processId)
-            // If process info is null, load will be 0 for this interval.
-        } else {
-            val currentProcessUptimeMs = process.upTime
-            val currentProcessTotalCpuTimeMs = process.kernelTime + process.userTime
-
-            // The first load of this will always be 0 and skip since we don't have a baseline yet
-            if (prevUpTimeMs > 0L) {
-                val uptimeDiffMs = currentProcessUptimeMs - prevUpTimeMs
-                val cpuTimeDiffMs = currentProcessTotalCpuTimeMs - prevCpuTimeMs
-
-                if (uptimeDiffMs > 0) {
-                    // Process load relative to a single core
-                    val singleCoreProcessLoad = cpuTimeDiffMs.toDouble() / uptimeDiffMs.toDouble()
-                    processLoadNormalized = singleCoreProcessLoad / hal.processor.logicalProcessorCount.toDouble()
-                }
-            }
-
-            prevUpTimeMs = currentProcessUptimeMs
-            prevCpuTimeMs = currentProcessTotalCpuTimeMs
+        // The first load of this will always be 0 and skip since we don't have a baseline yet
+        if (prevWallTimeNs > 0L && currentWallTimeNs > prevWallTimeNs && currentCpuTimeNs >= 0L) {
+            processLoadNormalized = (currentCpuTimeNs - prevCpuTimeNs).toDouble() / (currentWallTimeNs - prevWallTimeNs) / cores
         }
+        prevWallTimeNs = currentWallTimeNs
+        prevCpuTimeNs = currentCpuTimeNs
 
         return Cpu(
-            cores = hal.processor.logicalProcessorCount,
+            cores = cores,
             systemLoad = systemLoad.coerceIn(0.0, 1.0).takeIf { it.isFinite() } ?: 0.0,
             lavalinkLoad = processLoadNormalized.coerceIn(0.0, 1.0).takeIf { it.isFinite() } ?: 0.0
         )
