@@ -68,6 +68,7 @@ class LavalinkPlayer(
     }
 
     private var updateFuture: ScheduledFuture<*>? = null
+    private val provider = Provider()
 
     override val isPlaying: Boolean
         get() = audioPlayer.playingTrack != null && !audioPlayer.isPaused
@@ -80,7 +81,7 @@ class LavalinkPlayer(
     }
 
     fun provideTo(connection: MediaConnection) {
-        connection.audioSender = Provider()
+        connection.audioSender = provider
     }
 
 
@@ -126,7 +127,7 @@ class LavalinkPlayer(
     }
 
     private inner class Provider : AudioFrameProvider {
-        private val gapFillNanos = TimeUnit.SECONDS.toNanos(5)
+        private val gapFillNanos = TimeUnit.SECONDS.toNanos(3)
         private var lastFrameNanos = 0L
         private var fillingGap = false
 
@@ -143,7 +144,7 @@ class LavalinkPlayer(
                 return true
             }
             audioLossCounter.onLoss()
-            fillingGap = lastFrameNanos != 0L && audioPlayer.playingTrack != null && !audioPlayer.isPaused && System.nanoTime() - lastFrameNanos < gapFillNanos
+            fillingGap = lastFrameNanos != 0L && !audioPlayer.isPaused && System.nanoTime() - lastFrameNanos < gapFillNanos
             return fillingGap
         }
 
