@@ -23,7 +23,7 @@ kotlin {
         }
     }
 
-    js(IR) {
+    js {
         nodejs()
         browser()
         compilations.all {
@@ -44,19 +44,15 @@ kotlin {
     mingwX64()
 
     macosArm64()
-    macosX64()
 
     iosArm64()
-    iosSimulatorArm64()
     iosSimulatorArm64()
 
     watchosArm64()
     watchosSimulatorArm64()
-    watchosX64()
 
     tvosArm64()
     tvosSimulatorArm64()
-    tvosX64()
 
     compilerOptions {
         freeCompilerArgs.add("-Xconsistent-data-class-copy-visibility")
