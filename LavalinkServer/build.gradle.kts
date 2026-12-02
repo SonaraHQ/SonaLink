@@ -28,7 +28,7 @@ application {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_25
 }
 
 kotlin {
@@ -69,6 +69,7 @@ dependencies {
         exclude(module="udp-queue")
     }
     implementation(libs.bundles.libdave.natives)
+    runtimeOnly(libs.libdave.impl.ffm)
     implementation(libs.bundles.udpqueue.natives) {
         exclude(group = "com.sedmelluq", module = "lava-common")
     }
@@ -119,11 +120,15 @@ tasks {
         archiveClassifier = "bootZip"
     }
 
+    matching { it.name == "sourcesJar" }.configureEach {
+        dependsOn("generateGitProperties")
+    }
+
     named<Test>("test") {
         useJUnitPlatform()
     }
 
-    val nativesJar = create<Jar>("lavaplayerNativesJar") {
+    val nativesJar = register<Jar>("lavaplayerNativesJar") {
         // Only add musl natives
         from(configurations.runtimeClasspath.get().find { it.name.contains("lavaplayer-natives") }?.let { file ->
             zipTree(file).matching {
@@ -140,6 +145,7 @@ tasks {
 
     withType<BootJar> {
         archiveFileName = "Lavalink.jar"
+        manifest.attributes("Enable-Native-Access" to "ALL-UNNAMED")
 
         if (findProperty("targetPlatform") == "musl") {
             archiveFileName = "Lavalink-musl.jar"
@@ -149,7 +155,7 @@ tasks {
             }
 
             // Add custom jar
-            classpath(nativesJar.outputs)
+            classpath(nativesJar)
             dependsOn(nativesJar)
         }
     }
@@ -171,7 +177,7 @@ tasks {
 }
 
 mavenPublishing {
-    configure(KotlinJvm(JavadocJar.Dokka("dokkaHtml")))
+    configure(KotlinJvm(JavadocJar.Dokka("dokkaGeneratePublicationHtml")))
     pom {
         name = "Lavalink Server"
         description = "Lavalink Server"

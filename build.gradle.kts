@@ -1,19 +1,19 @@
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
-import com.vanniktech.maven.publish.SonatypeHost
 import org.ajoberstar.grgit.Grgit
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    id("org.jetbrains.dokka") version "1.8.20" apply false
-    id("com.gorylenko.gradle-git-properties") version "2.4.1"
-    id("org.ajoberstar.grgit") version "5.2.0"
-    id("org.springframework.boot") version "3.1.0" apply false
-    id("org.sonarqube") version "4.2.0.3129"
-    id("com.adarshr.test-logger") version "3.2.0"
-    id("org.jetbrains.kotlin.jvm") version "2.1.20"
-    id("org.jetbrains.kotlin.plugin.allopen") version "2.1.20"
-    id("org.jetbrains.kotlin.plugin.serialization") version "2.1.20" apply false
+    id("org.jetbrains.dokka") version "2.3.0" apply false
+    id("org.jetbrains.dokka-javadoc") version "2.3.0" apply false
+    id("com.gorylenko.gradle-git-properties") version "4.0.1"
+    id("org.ajoberstar.grgit") version "5.3.3"
+    id("org.springframework.boot") version "3.5.16" apply false
+    id("org.sonarqube") version "7.6.0.18749"
+    id("com.adarshr.test-logger") version "4.0.0"
+    id("org.jetbrains.kotlin.jvm") version "2.4.21"
+    id("org.jetbrains.kotlin.plugin.allopen") version "2.4.21"
+    id("org.jetbrains.kotlin.plugin.serialization") version "2.4.21" apply false
     alias(libs.plugins.maven.publish.base) apply false
 }
 
@@ -41,7 +41,7 @@ subprojects {
     }
 
     tasks.withType<KotlinCompile> {
-        compilerOptions.jvmTarget = JvmTarget.JVM_17
+        compilerOptions.jvmTarget = JvmTarget.JVM_25
     }
 
     tasks.withType<JavaCompile> {
@@ -77,7 +77,7 @@ subprojects {
                 val mavenCentralUsername = findProperty("mavenCentralUsername") as String?
                 val mavenCentralPassword = findProperty("mavenCentralPassword") as String?
                 if (!mavenCentralUsername.isNullOrEmpty() && !mavenCentralPassword.isNullOrEmpty()) {
-                    publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, false)
+                    publishToMavenCentral(false)
                     if (release) {
                         signAllPublications()
                     }

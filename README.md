@@ -47,7 +47,7 @@ A [basic example bot](https://github.com/lavalink-devs/lavalink-client/tree/main
 
 ## Requirements
 
-* Java 17 LTS or newer required. (we recommend running the latest LTS version or newer)
+* Java 25 LTS or newer required. (we recommend running the latest LTS version or newer)
 * OpenJDK or Zulu running on Linux AMD64 is officially supported.
 
 Support for other JVMs is also best-effort. Periodic CPU utilization stats are prone not to work everywhere.

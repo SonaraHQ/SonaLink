@@ -19,7 +19,7 @@ kotlin {
 
     jvm {
         compilerOptions {
-            jvmTarget = JvmTarget.JVM_17
+            jvmTarget = JvmTarget.JVM_25
         }
     }
 
@@ -70,14 +70,13 @@ kotlin {
         commonMain {
             dependencies {
                 api(libs.kotlinx.serialization.json)
-                api(libs.kotlinx.datetime)
             }
         }
 
         commonTest {
             dependencies {
-                api(kotlin("test-common"))
-                api(kotlin("test-annotations-common"))
+                implementation(kotlin("test-common"))
+                implementation(kotlin("test-annotations-common"))
             }
         }
 
@@ -96,7 +95,7 @@ kotlin {
 }
 
 mavenPublishing {
-    configure(KotlinMultiplatform(JavadocJar.Dokka("dokkaHtml")))
+    configure(KotlinMultiplatform(JavadocJar.Dokka("dokkaGeneratePublicationHtml")))
     pom {
         name = "Lavalink Protocol"
         description = "Protocol for Lavalink Client development"

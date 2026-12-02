@@ -1,4 +1,4 @@
-FROM eclipse-temurin:18-jre-jammy
+FROM eclipse-temurin:25-jre-noble
 
 # Run as non-root user
 RUN groupadd -g 322 lavalink && \
@@ -12,4 +12,4 @@ USER lavalink
 
 COPY LavalinkServer/build/libs/Lavalink.jar Lavalink.jar
 
-ENTRYPOINT ["java", "-jar", "Lavalink.jar"]
+ENTRYPOINT ["java", "--sun-misc-unsafe-memory-access=allow", "-jar", "Lavalink.jar"]

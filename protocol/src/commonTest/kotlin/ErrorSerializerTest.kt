@@ -1,5 +1,5 @@
 import dev.arbjerg.lavalink.protocol.v4.Error
-import kotlinx.datetime.Instant
+import kotlin.time.Instant
 import kotlin.js.JsName
 import kotlin.test.Test
 

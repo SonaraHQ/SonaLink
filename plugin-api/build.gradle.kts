@@ -1,11 +1,13 @@
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinJvm
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     kotlin("jvm")
     id("org.jetbrains.dokka")
+    id("org.jetbrains.dokka-javadoc")
     alias(libs.plugins.maven.publish.base)
 }
 
@@ -21,18 +23,18 @@ dependencies {
 }
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_25
 }
 
 tasks.withType<KotlinCompile> {
     compilerOptions {
-        jvmTarget = JvmTarget.JVM_17
-        freeCompilerArgs.add("-Xjvm-default=all")
+        jvmTarget = JvmTarget.JVM_25
+        jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
     }
 }
 
 mavenPublishing {
-    configure(KotlinJvm(JavadocJar.Dokka("dokkaJavadoc")))
+    configure(KotlinJvm(JavadocJar.Dokka("dokkaGeneratePublicationJavadoc")))
     pom {
         name = "Lavalink Plugin API"
         description = "API for Lavalink plugin development"

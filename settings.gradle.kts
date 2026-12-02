@@ -21,11 +21,11 @@ dependencyResolutionManagement {
 }
 
 fun VersionCatalogBuilder.spring() {
-    version("spring-boot", "3.3.0")
+    version("spring-boot", "3.5.16")
 
-    library("spring-websocket", "org.springframework", "spring-websocket").version("6.1.9")
+    library("spring-websocket", "org.springframework", "spring-websocket").version("6.2.19")
 
-    library("spring-cloud-config", "org.springframework.cloud", "spring-cloud-starter-config").version("4.1.5")
+    library("spring-cloud-config", "org.springframework.cloud", "spring-cloud-starter-config").version("4.3.4")
 
     library("spring-boot", "org.springframework.boot", "spring-boot").versionRef("spring-boot")
     library("spring-boot-web", "org.springframework.boot", "spring-boot-starter-web").versionRef("spring-boot")
@@ -36,8 +36,8 @@ fun VersionCatalogBuilder.spring() {
 }
 
 fun VersionCatalogBuilder.voice() {
-    version("lavaplayer", "2.2.6")
-    version("koe", "3.0.0-pre6")
+    version("lavaplayer", "2.2.7")
+    version("koe", "3.1.0")
 
     library("lavaplayer", "dev.arbjerg", "lavaplayer").versionRef("lavaplayer")
     library("lavaplayer-ip-rotator", "dev.arbjerg", "lavaplayer-ext-youtube-rotator").versionRef("lavaplayer")
@@ -47,8 +47,9 @@ fun VersionCatalogBuilder.voice() {
     library("koe-udpqueue", "moe.kyokobot.koe", "ext-udpqueue").versionRef("koe")
 
 
-	version("libdave", "0.1.3")
-	val libDavePlatforms = listOf("linux-x86-64", "linux-x86", "linux-aarch64", "linux-arm", "linux-musl-x86-64", "linux-musl-aarch64", "win-x86-64", "win-x86", "darwin")
+	version("libdave", "0.2.0")
+	library("libdave-impl-ffm", "moe.kyokobot.libdave", "impl-ffm").versionRef("libdave")
+	val libDavePlatforms = listOf("linux-x86-64", "linux-x86", "linux-aarch64", "linux-arm", "linux-musl-x86-64", "linux-musl-x86", "linux-musl-aarch64", "linux-musl-arm", "win-x86-64", "win-x86", "win-aarch64", "darwin")
 	libDavePlatforms.forEach {
         library("libdave-natives-$it", "moe.kyokobot.libdave", "natives-$it").versionRef("libdave")
     }
@@ -74,24 +75,23 @@ fun VersionCatalogBuilder.metrics() {
 }
 
 fun VersionCatalogBuilder.common() {
-    version("kotlin", "2.1.20")
+    version("kotlin", "2.4.21")
 
     library("kotlin-reflect", "org.jetbrains.kotlin", "kotlin-reflect").versionRef("kotlin")
     library("kotlin-stdlib-jdk8", "org.jetbrains.kotlin", "kotlin-stdlib-jdk8").versionRef("kotlin")
 
-    library("kotlinx-serialization-json", "org.jetbrains.kotlinx", "kotlinx-serialization-json").version("1.7.0")
-    library("kotlinx-datetime", "org.jetbrains.kotlinx", "kotlinx-datetime").version("0.6.0")
+    library("kotlinx-serialization-json", "org.jetbrains.kotlinx", "kotlinx-serialization-json").version("1.13.0")
 
-    library("xmlutil-jdk", "io.github.pdvrieze.xmlutil", "core-jdk").version("0.90.3")
-    library("xmlutil-serialization", "io.github.pdvrieze.xmlutil", "serialization-jvm").version("0.90.3")
+    library("xmlutil-jdk", "io.github.pdvrieze.xmlutil", "core-jdk").version("1.0.2")
+    library("xmlutil-serialization", "io.github.pdvrieze.xmlutil", "serialization-jvm").version("1.0.2")
 
-    library("logback", "ch.qos.logback", "logback-classic").version("1.5.6")
-    library("sentry-logback", "io.sentry", "sentry-logback").version("7.10.0")
-    library("oshi", "com.github.oshi", "oshi-core").version("6.4.11")
+    library("logback", "ch.qos.logback", "logback-classic").version("1.6.8")
+    library("sentry-logback", "io.sentry", "sentry-logback").version("8.66.0")
+    library("oshi", "com.github.oshi", "oshi-core").version("7.8.1")
 }
 
 fun VersionCatalogBuilder.other() {
-    val mavenPublishPlugin = version("maven-publish-plugin", "0.32.0")
+    val mavenPublishPlugin = version("maven-publish-plugin", "0.37.0")
 
     plugin("maven-publish", "com.vanniktech.maven.publish").versionRef(mavenPublishPlugin)
     plugin("maven-publish-base", "com.vanniktech.maven.publish.base").versionRef(mavenPublishPlugin)

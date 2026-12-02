@@ -8,7 +8,7 @@ description: Lavalink troubleshooting steps.
 
 If Lavalink won't start, check the following:
 
-- Make sure you have Java 17 or higher installed. You can download it [here](https://www.azul.com/downloads/?package=jdk#zulu).
+- Make sure you have Java 25 or higher installed. You can download it [here](https://www.azul.com/downloads/?package=jdk#zulu).
 
 - Make sure you have downloaded the latest `Lavalink.jar` from [GitHub](https://github.com/lavalink-devs/Lavalink/releases/latest).
 

@@ -6,7 +6,7 @@ description: How to run Lavalink as a standalone binary
 
 ## Prerequisites
 
-Install Java 17 or higher. You can download it [here](https://www.azul.com/downloads/?package=jdk#zulu).
+Install Java 25 or higher. You can download it [here](https://www.azul.com/downloads/?package=jdk#zulu).
 
 ## Installation
 
