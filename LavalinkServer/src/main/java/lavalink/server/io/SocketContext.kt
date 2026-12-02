@@ -28,10 +28,6 @@ import dev.arbjerg.lavalink.api.ISocketContext
 import dev.arbjerg.lavalink.api.PluginEventHandler
 import dev.arbjerg.lavalink.protocol.v4.Message
 import dev.arbjerg.lavalink.protocol.v4.json
-import io.undertow.websockets.core.WebSocketCallback
-import io.undertow.websockets.core.WebSocketChannel
-import io.undertow.websockets.core.WebSockets
-import io.undertow.websockets.jsr.UndertowSession
 import kotlinx.serialization.SerializationStrategy
 import lavalink.server.config.ServerConfig
 import lavalink.server.player.LavalinkPlayer
@@ -46,6 +42,7 @@ import java.net.InetSocketAddress
 import java.net.SocketException
 import java.util.*
 import java.util.concurrent.*
+import java.util.concurrent.atomic.AtomicBoolean
 
 class SocketContext(
     override val sessionId: String,
@@ -73,6 +70,8 @@ class SocketContext(
     @Volatile
     var sessionPaused = false
     private val resumeEventQueue = ConcurrentLinkedQueue<String>()
+    private val sendQueue = ConcurrentLinkedQueue<String>()
+    private val sending = AtomicBoolean()
 
     /** Null means disabled. See implementation notes */
     var resumable: Boolean = false
@@ -162,21 +161,34 @@ class SocketContext(
 
         if (!session.isOpen) return
 
-        val undertowSession = (session as StandardWebSocketSession).nativeSession as UndertowSession
-        WebSockets.sendText(payload, undertowSession.webSocketChannel,
-            object : WebSocketCallback<Void> {
-                override fun complete(channel: WebSocketChannel, context: Void?) {
-                    log.trace("Sent {}", payload)
-                }
+        sendQueue.add(payload)
+        flushSendQueue()
+    }
 
-                override fun onError(channel: WebSocketChannel, context: Void?, throwable: Throwable) {
-                    if (!channel.isOpen || channel.isCloseFrameSent || channel.isCloseFrameReceived) {
-                        log.debug("Dropped message for closed websocket session {}: {}", sessionId, throwable.message)
-                        return
-                    }
-                    log.error("Error", throwable)
+    /* jakarta.websocket allows a single async send in flight, the next one starts from the completion handler */
+    private fun flushSendQueue() {
+        val current = session
+        if (current !is StandardWebSocketSession || !sending.compareAndSet(false, true)) return
+        val payload = sendQueue.poll()
+        if (payload == null) {
+            sending.set(false)
+            if (sendQueue.isNotEmpty()) flushSendQueue()
+            return
+        }
+        try {
+            current.nativeSession.asyncRemote.sendText(payload) { result ->
+                when {
+                    result.isOK -> log.trace("Sent {}", payload)
+                    !current.isOpen -> log.debug("Dropped message for closed websocket session {}: {}", sessionId, result.exception.message)
+                    else -> log.error("Error", result.exception)
                 }
-            })
+                sending.set(false)
+                flushSendQueue()
+            }
+        } catch (e: IllegalStateException) {
+            log.debug("Dropped message for closed websocket session {}: {}", sessionId, e.message)
+            sending.set(false)
+        }
     }
 
     /**

@@ -21,18 +21,17 @@ dependencyResolutionManagement {
 }
 
 fun VersionCatalogBuilder.spring() {
-    version("spring-boot", "3.5.16")
+    version("spring-boot", "4.2.0")
 
-    library("spring-websocket", "org.springframework", "spring-websocket").version("6.2.19")
-
-    library("spring-cloud-config", "org.springframework.cloud", "spring-cloud-starter-config").version("4.3.4")
+    library("spring-cloud-config", "org.springframework.cloud", "spring-cloud-starter-config").version("5.1.0")
 
     library("spring-boot", "org.springframework.boot", "spring-boot").versionRef("spring-boot")
-    library("spring-boot-web", "org.springframework.boot", "spring-boot-starter-web").versionRef("spring-boot")
-    library("spring-boot-undertow", "org.springframework.boot", "spring-boot-starter-undertow").versionRef("spring-boot")
+    library("spring-boot-webmvc", "org.springframework.boot", "spring-boot-starter-webmvc").versionRef("spring-boot")
+    library("spring-boot-websocket", "org.springframework.boot", "spring-boot-starter-websocket").versionRef("spring-boot")
     library("spring-boot-test", "org.springframework.boot", "spring-boot-starter-test").versionRef("spring-boot")
+    library("spring-boot-webmvc-test", "org.springframework.boot", "spring-boot-starter-webmvc-test").versionRef("spring-boot")
 
-    bundle("spring", listOf("spring-websocket", "spring-boot-web", "spring-boot-undertow"))
+    bundle("spring", listOf("spring-boot-websocket"))
 }
 
 fun VersionCatalogBuilder.voice() {

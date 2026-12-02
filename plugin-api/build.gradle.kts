@@ -17,7 +17,7 @@ group = "dev.arbjerg.lavalink"
 dependencies {
     api(projects.protocol)
     api(libs.spring.boot)
-    api(libs.spring.boot.web)
+    api(libs.spring.boot.webmvc)
     api(libs.lavaplayer)
     api(libs.kotlinx.serialization.json)
 }

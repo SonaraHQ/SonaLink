@@ -128,7 +128,7 @@ object Launcher {
 
     private fun launchPluginBootstrap(args: Array<String>) = SpringApplication(PluginManager::class.java).run {
         setBannerMode(Banner.Mode.OFF)
-        webApplicationType = WebApplicationType.NONE
+        setWebApplicationType(WebApplicationType.NONE)
         run(*args)
     }
 

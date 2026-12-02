@@ -48,18 +48,14 @@ configurations {
 
 dependencies {
     implementation(projects.protocol)
-    implementation(projects.pluginApi) {
-        exclude(group = "org.springframework.boot", module = "spring-boot-starter-tomcat")
-    }
+    implementation(projects.pluginApi)
 
     implementation(libs.xmlutil.jdk)
     implementation(libs.xmlutil.serialization)
 
     implementation(libs.bundles.metrics)
     implementation(libs.spring.cloud.config)
-    implementation(libs.bundles.spring) {
-        exclude(group = "org.springframework.boot", module = "spring-boot-starter-tomcat")
-    }
+    implementation(libs.bundles.spring)
 
     implementation(libs.koe) {
         // This version of SLF4J does not recognise Logback 1.2.3
@@ -87,6 +83,7 @@ dependencies {
     }
 
     testImplementation(libs.spring.boot.test)
+    testImplementation(libs.spring.boot.webmvc.test)
 }
 
 tasks {

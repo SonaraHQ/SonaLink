@@ -8,7 +8,7 @@ plugins {
     id("org.jetbrains.dokka-javadoc") version "2.3.0" apply false
     id("com.gorylenko.gradle-git-properties") version "4.0.1"
     id("org.ajoberstar.grgit") version "5.3.3"
-    id("org.springframework.boot") version "3.5.16" apply false
+    id("org.springframework.boot") version "4.2.0" apply false
     id("org.sonarqube") version "7.6.0.18749"
     id("com.adarshr.test-logger") version "4.0.0"
     id("org.jetbrains.kotlin.jvm") version "2.4.21"
