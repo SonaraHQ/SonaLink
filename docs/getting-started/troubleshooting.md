@@ -10,7 +10,7 @@ If Lavalink won't start, check the following:
 
 - Make sure you have Java 25 or higher installed. You can download it [here](https://www.azul.com/downloads/?package=jdk#zulu).
 
-- Make sure you have downloaded the latest `Lavalink.jar` from [GitHub](https://github.com/lavalink-devs/Lavalink/releases/latest).
+- Make sure you have downloaded the latest `SonaLink.jar` from [GitHub](https://github.com/SonaraHQ/SonaLink/releases/latest).
 
 - Make sure you have configured Lavalink correctly. Check out the [configuration](../configuration/index.md) page for more information.
 

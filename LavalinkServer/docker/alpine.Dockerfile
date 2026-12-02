@@ -12,6 +12,6 @@ RUN chown -R lavalink:lavalink /opt/Lavalink
 
 USER lavalink
 
-COPY LavalinkServer/build/libs/Lavalink-musl.jar Lavalink.jar
+COPY LavalinkServer/build/libs/SonaLink-musl.jar SonaLink.jar
 
-ENTRYPOINT ["java", "--sun-misc-unsafe-memory-access=allow", "-jar", "Lavalink.jar"]
+ENTRYPOINT ["java", "--sun-misc-unsafe-memory-access=allow", "-jar", "SonaLink.jar"]

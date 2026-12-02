@@ -10,7 +10,7 @@ Your bot sends audio to Discord without it ever reaching any of your shards.
 > Lavalink clients and plugins connect to it unchanged, and the [Lavalink documentation](https://lavalink.dev) applies.
 
 ## Getting started
-* Download `Lavalink.jar` from the [latest release](https://github.com/SonaraHQ/SonaLink/releases/latest), or pull the Docker image `ghcr.io/sonarahq/sonalink:1` (`-alpine` and `-distroless` variants are also available)
+* Download `SonaLink.jar` from the [latest release](https://github.com/SonaraHQ/SonaLink/releases/latest), or pull the Docker image `ghcr.io/sonarahq/sonalink:1` (`-alpine` and `-distroless` variants are also available)
 * Pick one of the [up-to-date Lavalink clients](https://lavalink.dev/clients). Advanced users can create their own using the [API documentation](https://lavalink.dev/api/)
 * See the [server configuration documentation](https://lavalink.dev/configuration/) for configuring your SonaLink server
 * Explore [available plugins](https://lavalink.dev/plugins) for extra features

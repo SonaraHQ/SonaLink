@@ -32,7 +32,7 @@ Lavalink Logs:
 ```
 (paste here)
 ```
-<!-- If you can't provide a log, at least provide the output of "java -jar Lavalink.jar --version" -->
+<!-- If you can't provide a log, at least provide the output of "java -jar SonaLink.jar --version" -->
 
 ## Additional context
 <!-- Add any other context about the problem here. -->

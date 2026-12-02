@@ -31,20 +31,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download Lavalink.jar
+      - name: Download SonaLink.jar
         uses: actions/download-artifact@v4
         with:
-          name: Lavalink.jar
+          name: SonaLink.jar
 
-      - name: Download Lavalink-musl.jar
+      - name: Download SonaLink-musl.jar
         uses: actions/download-artifact@v4
         with:
-          name: Lavalink-musl.jar
+          name: SonaLink-musl.jar
 
       - name: Upload Artifacts to GitHub Release
         uses: ncipollo/release-action@v1
         with:
-          artifacts: Lavalink.jar,Lavalink-musl.jar
+          artifacts: SonaLink.jar,SonaLink-musl.jar
           allowUpdates: true
           omitBodyDuringUpdate: true
           omitDraftDuringUpdate: true

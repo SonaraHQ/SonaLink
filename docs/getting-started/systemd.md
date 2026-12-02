@@ -25,7 +25,7 @@ Group=<usr>
 WorkingDirectory=</home/usr/lavalink>
 
 # The command to start Lavalink
-ExecStart=java -Xmx4G -jar </home/usr/lavalink>/Lavalink.jar
+ExecStart=java -Xmx4G -jar </home/usr/lavalink>/SonaLink.jar
 
 # Restart the service if it crashes
 Restart=on-failure

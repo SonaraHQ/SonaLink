@@ -30,7 +30,7 @@ See the [Docker](../configuration/docker.md) or [Systemd](../configuration/syste
 
 ## How do I update Lavalink?
 
-Updating Lavalink is as simple as downloading the latest `Lavalink.jar` from [GitHub](https://github.com/lavalink-devs/Lavalink/releases/latest) and replacing the old jar file with the new one.
+Updating Lavalink is as simple as downloading the latest `SonaLink.jar` from [GitHub](https://github.com/SonaraHQ/SonaLink/releases/latest) and replacing the old jar file with the new one.
 When using Docker, you can simply pull the latest image from [GitHub Container Registry](https://github.com/lavalink-devs/Lavalink/pkgs/container/lavalink).
 
 ## How do I report a bug?

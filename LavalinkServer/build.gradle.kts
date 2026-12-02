@@ -133,11 +133,11 @@ tasks {
 
 
     withType<BootJar> {
-        archiveFileName = "Lavalink.jar"
+        archiveFileName = "SonaLink.jar"
         manifest.attributes("Enable-Native-Access" to "ALL-UNNAMED")
 
         if (findProperty("targetPlatform") == "musl") {
-            archiveFileName = "Lavalink-musl.jar"
+            archiveFileName = "SonaLink-musl.jar"
             // Exclude base dependency jar
             exclude {
                 it.name.contains("lavaplayer-natives-fork") || (it.name.contains("udpqueue-native-") && !it.name.contains("musl"))

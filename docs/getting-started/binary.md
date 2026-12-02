@@ -10,9 +10,9 @@ Install Java 25 or higher. You can download it [here](https://www.azul.com/downl
 
 ## Installation
 
-Download the latest `Lavalink.jar` from [GitHub](https://github.com/lavalink-devs/Lavalink/releases/latest).
+Download the latest `SonaLink.jar` from [GitHub](https://github.com/SonaraHQ/SonaLink/releases/latest).
 
-Create a new directory and place the `Lavalink.jar` file inside it. This will be your Lavalink installation directory.
+Create a new directory and place the `SonaLink.jar` file inside it. This will be your Lavalink installation directory.
 
 ## Configuration
 
@@ -21,10 +21,10 @@ The recommended way would be to use a [Config File](../configuration/config/file
 
 ## Running Lavalink
 
-Now run the following command in the directory where you placed the `Lavalink.jar` file.
+Now run the following command in the directory where you placed the `SonaLink.jar` file.
 
 ```bash
-java -jar Lavalink.jar
+java -jar SonaLink.jar
 ```
 
 Now keep your terminal open and wait for Lavalink to start.
