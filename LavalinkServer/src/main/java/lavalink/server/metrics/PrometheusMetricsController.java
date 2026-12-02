@@ -1,22 +1,19 @@
 package lavalink.server.metrics;
 
-import io.prometheus.client.CollectorRegistry;
-import io.prometheus.client.exporter.common.TextFormat;
+import io.prometheus.metrics.expositionformats.PrometheusTextFormatWriter;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
+import io.prometheus.metrics.model.registry.PrometheusRegistry;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 
+import java.nio.charset.StandardCharsets;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.StringWriter;
-import java.io.Writer;
 import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
 
 /**
  * Created by napster on 18.10.17. - Copied from Quarterdeck on 20.05.2018
@@ -28,32 +25,14 @@ import java.util.Set;
 @ConditionalOnBean(PrometheusMetrics.class)
 public class PrometheusMetricsController {
 
-    private final CollectorRegistry registry;
+    private final PrometheusTextFormatWriter writer = PrometheusTextFormatWriter.create();
 
-    public PrometheusMetricsController() {
-        this.registry = CollectorRegistry.defaultRegistry;
-    }
-
-    @GetMapping(produces = TextFormat.CONTENT_TYPE_004)
+    @GetMapping(produces = PrometheusTextFormatWriter.CONTENT_TYPE)
     public ResponseEntity<String> getMetrics(@RequestParam(name = "name[]", required = false) String[] includedParam)
             throws IOException {
-        return buildAnswer(includedParam);
-    }
-
-    private ResponseEntity<String> buildAnswer(String[] includedParam) throws IOException {
-        Set<String> params;
-        if (includedParam == null) {
-            params = Collections.emptySet();
-        } else {
-            params = new HashSet<>(Arrays.asList(includedParam));
-        }
-
-        Writer writer = new StringWriter();
-        try (writer) {
-            TextFormat.write004(writer, this.registry.filteredMetricFamilySamples(params));
-            writer.flush();
-        }
-
-        return new ResponseEntity<>(writer.toString(), HttpStatus.OK);
+        PrometheusRegistry registry = PrometheusRegistry.defaultRegistry;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        writer.write(output, includedParam == null ? registry.scrape() : registry.scrape(Arrays.asList(includedParam)::contains));
+        return new ResponseEntity<>(output.toString(StandardCharsets.UTF_8), HttpStatus.OK);
     }
 }

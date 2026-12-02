@@ -1,17 +1,20 @@
 package lavalink.server.metrics
 
-import io.prometheus.client.Collector
-import io.prometheus.client.GaugeMetricFamily
+import io.prometheus.metrics.model.snapshots.GaugeSnapshot.GaugeDataPointSnapshot
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
+import io.prometheus.metrics.model.registry.PrometheusRegistry
+import io.prometheus.metrics.model.snapshots.MetricSnapshots
+import io.prometheus.metrics.model.registry.MultiCollector
+import io.prometheus.metrics.model.snapshots.GaugeSnapshot
+import org.springframework.stereotype.Component
 import lavalink.server.io.StatsCollector
 import org.slf4j.LoggerFactory
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
-import org.springframework.stereotype.Component
 
 @Component
 @ConditionalOnProperty("metrics.prometheus.enabled") // Only create this if prometheus is enabled
 class LavalinkStatsCollector(
     private val statsProvider: StatsCollector
-) : Collector(), Collector.Describable {
+) : MultiCollector {
 
     companion object {
         private val log = LoggerFactory.getLogger(LavalinkStatsCollector::class.java)
@@ -39,83 +42,27 @@ class LavalinkStatsCollector(
 
     init {
         // Register with the default Prometheus registry
-        this.register<LavalinkStatsCollector>()
+        PrometheusRegistry.defaultRegistry.register(this)
         log.info("Lavalink custom stats collector registered with Prometheus.")
     }
 
-    override fun collect(): MutableList<MetricFamilySamples> {
+    override fun collect(): MetricSnapshots {
         // Since we don't have a context, framestats will be null and we can ignore them
         val stats = statsProvider.retrieveStats(null)
         val memory = stats.memory
         val cpu = stats.cpu
 
-        return mutableListOf(
-            GaugeMetricFamily(
-                PLAYERS_METRIC_NAME,
-                PLAYERS_HELP,
-                stats.players.toDouble()
-            ),
-            GaugeMetricFamily(
-                PLAYING_PLAYERS_METRIC_NAME,
-                PLAYING_PLAYERS_HELP,
-                stats.playingPlayers.toDouble()
-            ),
-            GaugeMetricFamily(
-                UPTIME_METRIC_NAME,
-                UPTIME_HELP,
-                stats.uptime.toDouble()
-            ),
-            GaugeMetricFamily(
-                MEMORY_FREE_METRIC_NAME,
-                "$MEMORY_HELP (Free)",
-                memory.free.toDouble()
-            ),
-            GaugeMetricFamily(
-                MEMORY_USED_METRIC_NAME,
-                "$MEMORY_HELP (Used)",
-                memory.used.toDouble()
-            ),
-            GaugeMetricFamily(
-                MEMORY_ALLOCATED_METRIC_NAME,
-                "$MEMORY_HELP (Allocated)",
-                memory.allocated.toDouble()
-            ),
-            GaugeMetricFamily(
-                MEMORY_RESERVABLE_METRIC_NAME,
-                "$MEMORY_HELP (Reservable)",
-                memory.reservable.toDouble()
-            ),
-            GaugeMetricFamily(
-                CPU_CORES_METRIC_NAME,
-                "$CPU_HELP (Cores)",
-                cpu.cores.toDouble()
-            ),
-            GaugeMetricFamily(
-                CPU_SYSTEM_LOAD_METRIC_NAME,
-                "$CPU_HELP (System Load)",
-                cpu.systemLoad
-            ),
-            GaugeMetricFamily(
-                CPU_LAVALINK_LOAD_METRIC_NAME,
-                "$CPU_HELP (LL Load)",
-                cpu.lavalinkLoad
-            )
-        )
-    }
-
-    override fun describe(): MutableList<MetricFamilySamples> {
-        // Used by prometheus for validation
-        return mutableListOf(
-            GaugeMetricFamily(PLAYERS_METRIC_NAME, PLAYERS_HELP, mutableListOf()),
-            GaugeMetricFamily(PLAYING_PLAYERS_METRIC_NAME, PLAYING_PLAYERS_HELP, mutableListOf()),
-            GaugeMetricFamily(UPTIME_METRIC_NAME, UPTIME_HELP, mutableListOf()),
-            GaugeMetricFamily(MEMORY_FREE_METRIC_NAME, "$MEMORY_HELP (Free)", mutableListOf()),
-            GaugeMetricFamily(MEMORY_USED_METRIC_NAME, "$MEMORY_HELP (Used)", mutableListOf()),
-            GaugeMetricFamily(MEMORY_ALLOCATED_METRIC_NAME, "$MEMORY_HELP (Allocated)", mutableListOf()),
-            GaugeMetricFamily(MEMORY_RESERVABLE_METRIC_NAME, "$MEMORY_HELP (Reservable)", mutableListOf()),
-            GaugeMetricFamily(CPU_CORES_METRIC_NAME, "$CPU_HELP (Cores)", mutableListOf()),
-            GaugeMetricFamily(CPU_SYSTEM_LOAD_METRIC_NAME, "$CPU_HELP (System Load)", mutableListOf()),
-            GaugeMetricFamily(CPU_LAVALINK_LOAD_METRIC_NAME, "$CPU_HELP (Lavalink Load)", mutableListOf())
-        )
+        return MetricSnapshots.builder()
+            .metricSnapshot(GaugeSnapshot.builder().name(PLAYERS_METRIC_NAME).help(PLAYERS_HELP).dataPoint(GaugeDataPointSnapshot.builder().value(stats.players.toDouble()).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(PLAYING_PLAYERS_METRIC_NAME).help(PLAYING_PLAYERS_HELP).dataPoint(GaugeDataPointSnapshot.builder().value(stats.playingPlayers.toDouble()).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(UPTIME_METRIC_NAME).help(UPTIME_HELP).dataPoint(GaugeDataPointSnapshot.builder().value(stats.uptime.toDouble()).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(MEMORY_FREE_METRIC_NAME).help("$MEMORY_HELP (Free)").dataPoint(GaugeDataPointSnapshot.builder().value(memory.free.toDouble()).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(MEMORY_USED_METRIC_NAME).help("$MEMORY_HELP (Used)").dataPoint(GaugeDataPointSnapshot.builder().value(memory.used.toDouble()).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(MEMORY_ALLOCATED_METRIC_NAME).help("$MEMORY_HELP (Allocated)").dataPoint(GaugeDataPointSnapshot.builder().value(memory.allocated.toDouble()).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(MEMORY_RESERVABLE_METRIC_NAME).help("$MEMORY_HELP (Reservable)").dataPoint(GaugeDataPointSnapshot.builder().value(memory.reservable.toDouble()).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(CPU_CORES_METRIC_NAME).help("$CPU_HELP (Cores)").dataPoint(GaugeDataPointSnapshot.builder().value(cpu.cores.toDouble()).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(CPU_SYSTEM_LOAD_METRIC_NAME).help("$CPU_HELP (System Load)").dataPoint(GaugeDataPointSnapshot.builder().value(cpu.systemLoad).build()).build())
+            .metricSnapshot(GaugeSnapshot.builder().name(CPU_LAVALINK_LOAD_METRIC_NAME).help("$CPU_HELP (LL Load)").dataPoint(GaugeDataPointSnapshot.builder().value(cpu.lavalinkLoad).build()).build())
+            .build()
     }
 }

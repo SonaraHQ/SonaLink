@@ -64,14 +64,13 @@ fun VersionCatalogBuilder.voice() {
 }
 
 fun VersionCatalogBuilder.metrics() {
-    version("prometheus", "0.16.0")
+    version("prometheus", "1.10.0")
 
-    library("metrics", "io.prometheus", "simpleclient").versionRef("prometheus")
-    library("metrics-hotspot", "io.prometheus", "simpleclient_hotspot").versionRef("prometheus")
-    library("metrics-logback", "io.prometheus", "simpleclient_logback").versionRef("prometheus")
-    library("metrics-servlet", "io.prometheus", "simpleclient_servlet").versionRef("prometheus")
+    library("metrics-core", "io.prometheus", "prometheus-metrics-core").versionRef("prometheus")
+    library("metrics-jvm", "io.prometheus", "prometheus-metrics-instrumentation-jvm").versionRef("prometheus")
+    library("metrics-textformats", "io.prometheus", "prometheus-metrics-exposition-textformats").versionRef("prometheus")
 
-    bundle("metrics", listOf("metrics", "metrics-hotspot", "metrics-logback", "metrics-servlet"))
+    bundle("metrics", listOf("metrics-core", "metrics-jvm", "metrics-textformats"))
 }
 
 fun VersionCatalogBuilder.common() {
