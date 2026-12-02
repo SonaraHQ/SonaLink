@@ -36,6 +36,7 @@ import lavalink.server.io.SocketContext
 import lavalink.server.io.SocketServer.Companion.sendPlayerUpdate
 import lavalink.server.player.filters.FilterChain
 import moe.kyokobot.koe.MediaConnection
+import moe.kyokobot.koe.codec.OpusCodecInfo
 import moe.kyokobot.koe.codec.CodecInstance
 import moe.kyokobot.koe.media.AudioFrameProvider
 import java.nio.ByteBuffer
@@ -125,19 +126,32 @@ class LavalinkPlayer(
     }
 
     private inner class Provider : AudioFrameProvider {
+        private val gapFillNanos = TimeUnit.SECONDS.toNanos(5)
+        private var lastFrameNanos = 0L
+        private var fillingGap = false
 
         override fun onCodecChanged(codec: CodecInstance) {
         }
 
         override fun dispose() {}
 
-        override fun canProvide() = audioPlayer.provide(mutableFrame).also { provided ->
-            if (!provided) {
-                audioLossCounter.onLoss()
+        /* koe only advances the RTP timestamp for sent packets, so a gap looks like network delay to Discord clients */
+        override fun canProvide(): Boolean {
+            if (audioPlayer.provide(mutableFrame)) {
+                lastFrameNanos = System.nanoTime()
+                fillingGap = false
+                return true
             }
+            audioLossCounter.onLoss()
+            fillingGap = lastFrameNanos != 0L && audioPlayer.playingTrack != null && !audioPlayer.isPaused && System.nanoTime() - lastFrameNanos < gapFillNanos
+            return fillingGap
         }
 
         override fun provideFrame(buf: ByteBuf): Boolean {
+            if (fillingGap) {
+                buf.writeBytes(OpusCodecInfo.SILENCE_FRAME)
+                return true
+            }
             audioLossCounter.onSuccess()
             buf.writeBytes(buffer.flip())
             return true
