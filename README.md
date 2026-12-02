@@ -1,27 +1,23 @@
-# Lavalink
+# SonaLink
 
 <img align="right" src="/branding/lavalink.svg" width=200 alt="Lavalink logo">
 
-A standalone audio sending node based on [Lavaplayer](https://github.com/lavalink-devs/lavaplayer) and [Koe](https://github.com/KyokoBot/koe).
-Allows for sending audio without it ever reaching any of your shards.
-
-Being used in production by FredBoat, Dyno, LewdBot, and more.
-
-A [basic example bot](https://github.com/lavalink-devs/lavalink-client/tree/main/testbot) is available.
-
-[![Lavalink Guild](https://discordapp.com/api/guilds/1082302532421943407/embed.png?style=banner2)](https://discord.gg/ZW4s47Ppw4)
+SonaLink is a fork of [Lavalink](https://github.com/lavalink-devs/Lavalink), a standalone audio sending node based on [Lavaplayer](https://github.com/lavalink-devs/lavaplayer) and [Koe](https://github.com/KyokoBot/koe).
+Your bot sends audio to Discord without it ever reaching any of your shards.
 
 > [!NOTE]
-> Lavalink v4 is now **out** of beta! See [the changelog](CHANGELOG.md) for more information.
+> Internally SonaLink is still Lavalink: same v4 REST and WebSocket API, same packages and plugin API.
+> Lavalink clients and plugins connect to it unchanged, and the [Lavalink documentation](https://lavalink.dev) applies.
 
 ## Getting started
-* Pick one of the [up-to-date clients](https://lavalink.dev/clients). Advanced users can create their own using the [API documentation](https://lavalink.dev/api/)
-* See the [server configuration documentation](https://lavalink.dev/configuration/) for configuring your Lavalink server
+* Pick one of the [up-to-date Lavalink clients](https://lavalink.dev/clients). Advanced users can create their own using the [API documentation](https://lavalink.dev/api/)
+* See the [server configuration documentation](https://lavalink.dev/configuration/) for configuring your SonaLink server
 * Explore [available plugins](https://lavalink.dev/plugins) for extra features
-* See also our [FAQ](https://lavalink.dev/getting-started/faq)
+* See also the Lavalink [FAQ](https://lavalink.dev/getting-started/faq)
 <details>
 <summary>Table of Contents</summary>
 
+- [Changes from Lavalink](#changes-from-lavalink)
 - [Features](#features)
 - [Requirements](#requirements)
 - [Hardware Support](#hardware-support)
@@ -29,6 +25,13 @@ A [basic example bot](https://github.com/lavalink-devs/lavalink-client/tree/main
 - [Versioning policy](#versioning-policy)
 
 </details>
+
+## Changes from Lavalink
+* Pauses and skips no longer build up delay in Discord clients, which then sped playback up to catch up: RTP timestamps follow the time that passed while nothing played, and short gaps between tracks are filled with silence
+* Speaking stop is sent to Discord again (`lavalink.server.sendSpeakingStop`, enabled by default)
+* Java 25, Spring Boot 4.2 on Tomcat, Kotlin 2.4 and prometheus-metrics 1.10
+* CPU stats and plugin metadata use JDK APIs instead of OSHI and xmlutil, which makes the jar 6 MB lighter
+* Removed Lavaplayer's built-in YouTube source (use the [youtube-source plugin](https://github.com/lavalink-devs/youtube-source#plugin)) and the deprecated top-level `encodedTrack` and `identifier` fields of the player update request (use `track`)
 
 ## Features
 * Support for [DAVE](https://daveprotocol.com)
@@ -54,7 +57,7 @@ Support for other JVMs is also best-effort. Periodic CPU utilization stats are p
 
 ## Hardware Support
 
-Lavalink also runs on other hardware, but support is best-effort.
+SonaLink also runs on other hardware, but support is best-effort.
 Here is a list of known working hardware:
 
 | Operating System | Architecture | DAVE | Lavaplayer | JDA-NAS | Timescale | AVX2  |
@@ -84,7 +87,7 @@ Please see [here](CHANGELOG.md)
 
 ## Versioning policy
 
-Lavalink follows [Semantic Versioning](https://semver.org/).
+SonaLink follows [Semantic Versioning](https://semver.org/).
 
 The version number is composed of the following parts:
 
