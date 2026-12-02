@@ -78,6 +78,9 @@ jobs:
   build-docker:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     strategy:
       fail-fast: false
       matrix:
@@ -85,7 +88,7 @@ jobs:
           - name: Ubuntu
             dockerfile: LavalinkServer/docker/Dockerfile
             suffix: ''
-            platforms: linux/amd64,linux/arm/v7,linux/arm64/v8
+            platforms: linux/amd64,linux/arm64/v8
             artifact: Lavalink.jar
           - name: Alpine
             dockerfile: LavalinkServer/docker/alpine.Dockerfile

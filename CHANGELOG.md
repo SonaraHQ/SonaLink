@@ -3,6 +3,18 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
+# SonaLink v1.0.0
+First SonaLink release, based on Lavalink v4.2.2. The v4 REST and WebSocket API and the plugin API are unchanged.
+
+* Pauses, skips and short gaps between tracks no longer build up delay in Discord clients: RTP timestamps follow the time that passed while nothing played, and track playback gaps are filled with silence
+* Speaking stop is sent to Discord again (`lavalink.server.sendSpeakingStop`, enabled by default)
+* Fixed session and handshake handling: a non-numeric `User-Id` is rejected with a 400 instead of crashing the WebSocket opening
+* Updated to Java 25, Spring Boot 4.2 on Tomcat, Kotlin 2.4, Lavaplayer 2.2.7, koe 3.1.0 and libdave 0.2.0
+* Migrated metrics to prometheus-metrics 1.10. Lavalink metric names are kept, JVM metrics follow the prometheus-metrics-instrumentation-jvm naming
+* CPU stats and plugin metadata use JDK APIs instead of OSHI and xmlutil, which makes the jar 6 MB lighter
+* Removed Lavaplayer's built-in YouTube source (use the [youtube-source plugin](https://github.com/lavalink-devs/youtube-source#plugin)) and the deprecated top-level `encodedTrack` and `identifier` fields of the player update request (use `track`)
+* Docker images are published to `ghcr.io/sonarahq/sonalink` for `linux/amd64` and `linux/arm64`. `linux/arm/v7` is dropped because Java 25 has no image for it
+
 # v4.2.2
 * Updated koe to version [`3.0.0-pre6`](https://github.com/KyokoBot/koe/releases/tag/3.0.0-pre6)
 * Updated libdave to version [`0.1.3`](https://github.com/KyokoBot/libdave-jvm/releases/tag/0.1.3)
