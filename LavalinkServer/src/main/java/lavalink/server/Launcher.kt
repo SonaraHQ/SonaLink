@@ -100,12 +100,12 @@ object Launcher {
         val green = "[32m"
         val defaultC = "[0m"
 
-        var vanity = ("g       .  r _                  _ _       _    g__ _ _\n"
-                + "g      /\\\\ r| | __ ___   ____ _| (_)_ __ | | __g\\ \\ \\ \\\n"
-                + "g     ( ( )r| |/ _` \\ \\ / / _` | | | '_ \\| |/ /g \\ \\ \\ \\\n"
-                + "g      \\\\/ r| | (_| |\\ V / (_| | | | | | |   < g  ) ) ) )\n"
-                + "g       '  r|_|\\__,_| \\_/ \\__,_|_|_|_| |_|_|\\_\\g / / / /\n"
-                + "d    =========================================g/_/_/_/d")
+        var vanity = ("g       .  r ____                    _     _       _    g__ _ _\n"
+                + "g      /\\\\ r/ ___|  ___  _ __   __ _| |   (_)_ __ | | __g\\ \\ \\ \\\n"
+                + "g     ( ( )r\\___ \\ / _ \\| '_ \\ / _` | |   | | '_ \\| |/ /g \\ \\ \\ \\\n"
+                + "g      \\\\/ r ___) | (_) | | | | (_| | |___| | | | |   < g  ) ) ) )\n"
+                + "g       '  r|____/ \\___/|_| |_|\\__,_|_____|_|_| |_|_|\\_\\g / / / /\n"
+                + "d    ==================================================g/_/_/_/d")
 
         vanity = vanity.replace("r".toRegex(), red)
         vanity = vanity.replace("g".toRegex(), green)
@@ -152,7 +152,7 @@ object Launcher {
                         }
 
                         is ApplicationReadyEvent -> {
-                            log.info("Lavalink is ready to accept connections.")
+                            log.info("SonaLink is ready to accept connections.")
                         }
 
                         is ApplicationFailedEvent -> {

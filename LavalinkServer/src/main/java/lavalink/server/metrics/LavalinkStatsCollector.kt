@@ -43,7 +43,7 @@ class LavalinkStatsCollector(
     init {
         // Register with the default Prometheus registry
         PrometheusRegistry.defaultRegistry.register(this)
-        log.info("Lavalink custom stats collector registered with Prometheus.")
+        log.info("SonaLink custom stats collector registered with Prometheus.")
     }
 
     override fun collect(): MetricSnapshots {
