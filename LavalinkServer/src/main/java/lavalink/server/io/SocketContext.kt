@@ -35,14 +35,15 @@ import io.undertow.websockets.jsr.UndertowSession
 import kotlinx.serialization.SerializationStrategy
 import lavalink.server.config.ServerConfig
 import lavalink.server.player.LavalinkPlayer
-import moe.kyokobot.koe.KoeClient
-import moe.kyokobot.koe.KoeEventAdapter
+import moe.kyokobot.koe.KoeEventListener
 import moe.kyokobot.koe.MediaConnection
+import moe.kyokobot.koe.KoeClient
 import org.slf4j.LoggerFactory
 import org.springframework.web.socket.CloseStatus
 import org.springframework.web.socket.WebSocketSession
 import org.springframework.web.socket.adapter.standard.StandardWebSocketSession
 import java.net.InetSocketAddress
+import java.net.SocketException
 import java.util.*
 import java.util.concurrent.*
 
@@ -165,10 +166,14 @@ class SocketContext(
         WebSockets.sendText(payload, undertowSession.webSocketChannel,
             object : WebSocketCallback<Void> {
                 override fun complete(channel: WebSocketChannel, context: Void?) {
-                    log.trace("Sent $payload")
+                    log.trace("Sent {}", payload)
                 }
 
                 override fun onError(channel: WebSocketChannel, context: Void?, throwable: Throwable) {
+                    if (!channel.isOpen || channel.isCloseFrameSent || channel.isCloseFrameReceived) {
+                        log.debug("Dropped message for closed websocket session {}: {}", sessionId, throwable.message)
+                        return
+                    }
                     log.error("Error", throwable)
                 }
             })
@@ -216,7 +221,7 @@ class SocketContext(
         session.close()
     }
 
-    private inner class WsEventHandler(private val player: LavalinkPlayer) : KoeEventAdapter() {
+    private inner class WsEventHandler(private val player: LavalinkPlayer) : KoeEventListener {
         override fun gatewayClosed(code: Int, reason: String?, byRemote: Boolean) {
             val event = Message.EmittedEvent.WebSocketClosedEvent(
                 player.guildId.toString(),
@@ -234,6 +239,10 @@ class SocketContext(
         }
 
         override fun gatewayError(cause: Throwable) {
+            if (cause.javaClass == SocketException::class.java || cause.javaClass.name == "io.netty.channel.unix.Errors\$NativeIoException") {
+                log.info("Voice gateway connection for guild {} was reset by Discord: {}", player.guildId, cause.message)
+                return
+            }
             log.error("Koe encountered a voice gateway exception for guild ${player.guildId}", cause)
         }
     }

@@ -12,3 +12,6 @@ server:
     include-binding-errors: ALWAYS
     include-stacktrace: ON_PARAM
     include-exception: false
+logging:
+  level:
+    moe.kyokobot.koe.internal.gateway.AbstractMediaGatewayConnection: ERROR

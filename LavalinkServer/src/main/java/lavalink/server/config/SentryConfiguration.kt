@@ -58,7 +58,12 @@ class SentryConfiguration(sentryConfig: SentryConfigProperties) {
     private final fun turnOff() {
         log.warn("Turning off sentry")
         Sentry.close()
-        sentryLogbackAppender.stop()
+        val loggerContext = LoggerFactory.getILoggerFactory()
+        if (loggerContext !is LoggerContext) return
+        val root = loggerContext.getLogger(Logger.ROOT_LOGGER_NAME)
+        val appender = root.getAppender(SENTRY_APPENDER_NAME) ?: return
+        appender.stop()
+        root.detachAppender(appender)
     }
 
     companion object {
