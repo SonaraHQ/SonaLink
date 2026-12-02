@@ -10,8 +10,8 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.InputStream
 import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLClassLoader
+import java.net.URI
 import java.nio.channels.Channels
 import java.util.*
 import java.util.jar.JarFile
@@ -95,8 +95,7 @@ class PluginManager(val config: PluginsConfig) {
         val baseSplitPath = declaration.url.split('/').dropLast(2)
         val metadataUrl = baseSplitPath.joinToString("/") + "/maven-metadata.xml"
 
-        val url = URL(metadataUrl)
-        val conn = url.openConnection() as HttpURLConnection
+        val conn = URI(metadataUrl).toURL().openConnection() as HttpURLConnection
 
         if (conn.responseCode != HttpURLConnection.HTTP_OK) {
             log.warn("Failed to check for updates for ${declaration.name}: ${conn.responseMessage}")
@@ -132,8 +131,8 @@ class PluginManager(val config: PluginsConfig) {
             log.info("Downloading $url")
         }
 
-        Channels.newChannel(URL(url).openStream()).use {
-            FileOutputStream(output).channel.transferFrom(it, 0, Long.MAX_VALUE)
+        Channels.newChannel(URI(url).toURL().openStream()).use { input ->
+            FileOutputStream(output).use { it.channel.transferFrom(input, 0, Long.MAX_VALUE) }
         }
 
         if (output.length() == 0L) {
@@ -179,7 +178,7 @@ class PluginManager(val config: PluginsConfig) {
             ?: return emptyList()
 
         classLoader = URLClassLoader.newInstance(
-            jarsToLoad.map { URL("jar:file:${it.absolutePath}!/") }.toTypedArray(),
+            Array(jarsToLoad.size) { jarsToLoad[it].toURI().toURL() },
             javaClass.classLoader
         )
 

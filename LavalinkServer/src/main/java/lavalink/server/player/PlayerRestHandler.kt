@@ -56,26 +56,7 @@ class PlayerRestHandler(
     ): ResponseEntity<Player> {
         val context = socketContext(socketServer, sessionId)
 
-        if (playerUpdate.track.isPresent() && (playerUpdate.encodedTrack is Omissible.Present || playerUpdate.identifier is Omissible.Present)) {
-            throw ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Cannot specify both track and encodedTrack/identifier"
-            )
-        }
-
-        val track = if (playerUpdate.track.isPresent()) {
-            playerUpdate.track
-        } else {
-            if (playerUpdate.encodedTrack is Omissible.Present || playerUpdate.identifier is Omissible.Present) {
-                PlayerUpdateTrack(
-                    playerUpdate.encodedTrack,
-                    playerUpdate.identifier
-                ).toOmissible()
-            } else {
-                Omissible.Omitted()
-            }
-        }
-
+        val track = playerUpdate.track
         val encodedTrack = track.ifPresent { it.encoded } ?: Omissible.Omitted()
         val identifier = track.ifPresent { it.identifier } ?: Omissible.Omitted()
         val userData = track.ifPresent { it.userData } ?: Omissible.Omitted()

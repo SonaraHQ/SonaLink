@@ -3,7 +3,6 @@ package lavalink.server.bootstrap
 import kotlinx.serialization.Serializable
 import nl.adaptivity.xmlutil.serialization.XML
 import nl.adaptivity.xmlutil.serialization.XmlChildrenName
-import nl.adaptivity.xmlutil.serialization.XmlConfig
 import nl.adaptivity.xmlutil.serialization.XmlElement
 import nl.adaptivity.xmlutil.serialization.XmlSerialName
 
@@ -32,8 +31,8 @@ data class Versioning(
     val lastUpdated: String = "",
 )
 
-val xml = XML {
-    defaultPolicy {
-        unknownChildHandler = XmlConfig.IGNORING_UNKNOWN_CHILD_HANDLER
+val xml = XML.v1 {
+    policy {
+        ignoreUnknownChildren()
     }
 }

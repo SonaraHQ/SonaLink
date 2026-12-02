@@ -13,10 +13,8 @@ import com.sedmelluq.discord.lavaplayer.source.nico.NicoAudioSourceManager
 import com.sedmelluq.discord.lavaplayer.source.soundcloud.*
 import com.sedmelluq.discord.lavaplayer.source.twitch.TwitchStreamAudioSourceManager
 import com.sedmelluq.discord.lavaplayer.source.vimeo.VimeoAudioSourceManager
-import com.sedmelluq.discord.lavaplayer.source.youtube.YoutubeAudioSourceManager
 import com.sedmelluq.discord.lavaplayer.tools.io.HttpClientTools
 import com.sedmelluq.discord.lavaplayer.track.playback.NonAllocatingAudioFrameBuffer
-import com.sedmelluq.lava.extensions.youtuberotator.YoutubeIpRotatorSetup
 import com.sedmelluq.lava.extensions.youtuberotator.planner.*
 import com.sedmelluq.lava.extensions.youtuberotator.tools.ip.Ipv4Block
 import com.sedmelluq.lava.extensions.youtuberotator.tools.ip.Ipv6Block
@@ -113,50 +111,6 @@ class AudioPlayerConfiguration {
 
         val mcr: MediaContainerRegistry = MediaContainerRegistry.extended(*mediaContainerProbes.toTypedArray())
 
-        if (sources.isYoutube) {
-            log.warn(
-                """
-                    The default Youtube source is now deprecated and won't receive further updates.
-                    You should use the new Youtube source plugin instead.
-                    https://github.com/lavalink-devs/youtube-source#plugin.
-                    To disable this warning, set 'lavalink.server.sources.youtube' to false in your application.yml.
-                """.trimIndent()
-            )
-            val youtubeConfig = serverConfig.youtubeConfig
-            val youtube: YoutubeAudioSourceManager
-            if (youtubeConfig != null) {
-                if (youtubeConfig.email.isBlank() && youtubeConfig.password.isBlank()) {
-                    log.info("Email and password fields are blank, some age restricted videos will throw exceptions")
-                }
-                youtube = YoutubeAudioSourceManager(
-                    serverConfig.isYoutubeSearchEnabled,
-                    youtubeConfig.email,
-                    youtubeConfig.password
-                )
-            } else {
-                youtube = YoutubeAudioSourceManager(
-                    serverConfig.isYoutubeSearchEnabled,
-                    "",
-                    ""
-                )
-                log.debug("Youtube config block is not found")
-            }
-            if (routePlanner != null) {
-                val retryLimit = serverConfig.ratelimit?.retryLimit ?: -1
-                when {
-                    retryLimit < 0 -> YoutubeIpRotatorSetup(routePlanner).forSource(youtube).setup()
-                    retryLimit == 0 -> YoutubeIpRotatorSetup(routePlanner).forSource(youtube)
-                        .withRetryLimit(Int.MAX_VALUE).setup()
-
-                    else -> YoutubeIpRotatorSetup(routePlanner).forSource(youtube).withRetryLimit(retryLimit).setup()
-
-                }
-            }
-            val playlistLoadLimit = serverConfig.youtubePlaylistLoadLimit
-            if (playlistLoadLimit != null) youtube.setPlaylistPageCount(playlistLoadLimit)
-
-            audioPlayerManager.registerSourceManager(youtube)
-        }
         if (sources.isSoundcloud) {
             val dataReader = DefaultSoundCloudDataReader()
             val dataLoader = DefaultSoundCloudDataLoader()

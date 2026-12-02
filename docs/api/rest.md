@@ -698,18 +698,12 @@ Request:
 | Field              | Type                                        | Description                                                                                   |
 |--------------------|---------------------------------------------|-----------------------------------------------------------------------------------------------|
 | track?             | [Update Player Track](#update-player-track) | Specification for a new track to load, as well as user data to set                            |
-| ~~encodedTrack?~~* | ?string                                     | The base64 encoded track to play. `null` stops the current track                              |
-| ~~identifier?~~*   | string                                      | The identifier of the track to play                                                           |
 | *position*?        | int                                         | The track position in milliseconds                                                            |
 | endTime?           | ?int                                        | The track end time in milliseconds (must be > 0). `null` resets this if it was set previously |
 | volume?            | int                                         | The player volume, in percentage, from 0 to 1000                                              |
 | paused?            | bool                                        | Whether the player is paused                                                                  |
 | filters?           | [Filters](#filters) object                  | The new filters to apply. This will override all previously applied filters                   |                   
 | voice?             | [Voice State](#voice-state) object          | Information required for connecting to Discord                                                |
-
-!!! info
-
-    \* `encodedTrack` and `identifier` are mutually exclusive and deprecated. Use `track` instead.
 
 #### Update Player Track
 
