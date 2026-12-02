@@ -35,6 +35,7 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
     @Bean
     fun koeOptions(): KoeOptions = KoeOptions.builder().apply {
         setDeafened(true)
+        setSendSpeakingStop(serverConfig.isSendSpeakingStop)
         setEnableDAVELogSink(true)
 
         val systemType: SystemType? = try {

@@ -40,6 +40,7 @@ class ServerConfig {
     var youtubePlaylistLoadLimit: Int? = null
     var playerUpdateInterval: Int = 5
     var isGcWarnings = true
+    var isSendSpeakingStop = true
     var isSoundcloudSearchEnabled = true
     var soundcloudFilterOutPreviewTracks = false
     var ratelimit: RateLimitConfig? = null
