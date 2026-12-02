@@ -90,7 +90,7 @@ object Launcher {
                 append("${indentation}Commit time:    "); appendLine(commitTime)
             }
             append("${indentation}JVM:            "); appendLine(System.getProperty("java.version"))
-            append("${indentation}Lavaplayer      "); appendLine(PlayerLibrary.VERSION)
+            append("${indentation}SonaPlayer      "); appendLine(PlayerLibrary.VERSION)
         }
     }
 

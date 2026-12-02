@@ -32,6 +32,18 @@ allprojects {
         maven("https://maven.lavalink.dev/snapshots")
         maven("https://jitpack.io") // build projects directly from GitHub
     }
+
+    // Libraries like lavadsp depend on Lavaplayer's own artifacts. SonaPlayer has the same classes, so use it for
+    // those too and keep a single copy on the classpath.
+    configurations.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            val sonaPlayer = "com.github.SonaraHQ.SonaPlayer"
+            val sonaPlayerVersion = libs.versions.lavaplayer.get()
+            listOf("lavaplayer", "lava-common", "lavaplayer-natives", "lavaplayer-ext-youtube-rotator").forEach {
+                substitute(module("dev.arbjerg:$it")).using(module("$sonaPlayer:$it:$sonaPlayerVersion"))
+            }
+        }
+    }
 }
 
 subprojects {

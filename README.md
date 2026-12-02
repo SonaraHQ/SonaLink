@@ -2,7 +2,7 @@
 
 <img align="right" src="/branding/lavalink.svg" width=200 alt="Lavalink logo">
 
-SonaLink is a fork of [Lavalink](https://github.com/lavalink-devs/Lavalink), a standalone audio sending node based on [Lavaplayer](https://github.com/lavalink-devs/lavaplayer) and [Koe](https://github.com/KyokoBot/koe).
+SonaLink is a fork of [Lavalink](https://github.com/lavalink-devs/Lavalink), a standalone audio sending node based on [SonaPlayer](https://github.com/SonaraHQ/SonaPlayer) (our fork of [Lavaplayer](https://github.com/lavalink-devs/lavaplayer)) and [Koe](https://github.com/KyokoBot/koe).
 Your bot sends audio to Discord without it ever reaching any of your shards.
 
 > [!NOTE]
@@ -30,13 +30,14 @@ Your bot sends audio to Discord without it ever reaching any of your shards.
 ## Changes from Lavalink
 * Pauses and skips no longer build up delay in Discord clients, which then sped playback up to catch up: RTP timestamps follow the time that passed while nothing played, and short gaps between tracks are filled with silence
 * Speaking stop is sent to Discord again (`lavalink.server.sendSpeakingStop`, enabled by default)
+* Uses [SonaPlayer](https://github.com/SonaraHQ/SonaPlayer) instead of Lavaplayer (not in v1.0.0 yet). It has the same API, so plugins built against Lavaplayer keep working, and adds fixes that are still waiting upstream: live lyrics keep working after seeking backwards, HTTP 308 redirects are followed, tracks are no longer cut short by a partial `Content-Length`, Ogg files with cover art play, and local files without tags get their file name as the title. See the [SonaPlayer README](https://github.com/SonaraHQ/SonaPlayer#readme) for the full list
 * Java 25, Spring Boot 4.2 on Tomcat, Kotlin 2.4 and prometheus-metrics 1.10
 * CPU stats and plugin metadata use JDK APIs instead of OSHI and xmlutil, which makes the jar 6 MB lighter
 * Removed Lavaplayer's built-in YouTube source (use the [youtube-source plugin](https://github.com/lavalink-devs/youtube-source#plugin)) and the deprecated top-level `encodedTrack` and `identifier` fields of the player update request (use `track`)
 
 ## Features
 * Support for [DAVE](https://daveprotocol.com)
-* Powered by Lavaplayer
+* Powered by SonaPlayer
 * Minimal CPU/memory footprint
 * Twitch/YouTube (via [this](https://github.com/lavalink-devs/youtube-source#plugin) plugin) stream support
 * Event system

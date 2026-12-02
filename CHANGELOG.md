@@ -3,6 +3,15 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
+# Unreleased
+* Switched from Lavaplayer 2.2.7 to [SonaPlayer `v2.2.7-sona.1`](https://github.com/SonaraHQ/SonaPlayer), our Lavaplayer fork with the same API. Libraries that depend on Lavaplayer get SonaPlayer instead, so only one copy ends up in the jar. It adds:
+  * Marker handlers can learn about every seek (`SeekAwareTrackMarkerHandler`), and the track position moves to the seek target right away, so live lyrics keep working after seeking backwards
+  * HTTP 308 redirects are followed
+  * A partial response's `Content-Length` is no longer taken as the length of the whole file, which cut tracks short
+  * The socket timeout also applies while connecting through a proxy
+  * Ogg files with more than one stream play, also when a video stream (cover art) comes before the audio
+  * Local files without a title tag get their file name as the title
+
 # SonaLink v1.0.0
 First SonaLink release, based on Lavalink v4.2.2. The v4 REST and WebSocket API and the plugin API are unchanged.
 
