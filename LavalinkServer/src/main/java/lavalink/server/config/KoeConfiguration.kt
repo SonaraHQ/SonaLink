@@ -20,7 +20,6 @@ import org.springframework.context.annotation.Configuration
 import java.net.InetSocketAddress
 
 private const val FRAME_NANOS = OpusCodecInfo.FRAME_DURATION * 1_000_000L
-private const val FRAME_SAMPLES = 960
 
 @Configuration
 class KoeConfiguration(val serverConfig: ServerConfig) {
@@ -76,8 +75,7 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
                         QueueManagerPool(
                             Runtime.getRuntime().availableProcessors(),
                             bufferSize
-                        ),
-                        bufferSize / OpusCodecInfo.FRAME_DURATION
+                        )
                     )
                 )
             } catch (e: Throwable) {
@@ -92,32 +90,24 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
     }.create()
 }
 
-class GapAwareUdpQueueFramePollerFactory(private val pool: QueueManagerPool, private val capacity: Int) : FramePollerFactory {
+class GapAwareUdpQueueFramePollerFactory(private val pool: QueueManagerPool) : FramePollerFactory {
     override fun createFramePoller(codec: CodecInstance, connection: MediaConnection): AbstractFramePoller? =
-        if (codec.info is OpusCodecInfo) GapAwareUdpQueueOpusFramePoller(pool, capacity, codec, connection) else null
+        if (codec.info is OpusCodecInfo) GapAwareUdpQueueOpusFramePoller(pool, codec, connection) else null
 }
 
 /* koe numbers RTP timestamps by packets sent, so once the native queue drains the Discord client reads the silence as network delay */
 private class GapAwareUdpQueueOpusFramePoller(
     private val pool: QueueManagerPool,
-    private val capacity: Int,
     codec: CodecInstance,
     connection: MediaConnection
 ) : AbstractOpusFramePoller(connection, codec) {
     private var queue = pool.nextWrapper
     private var lastAddress: InetSocketAddress? = null
-    private var drainedSince = 0L
+    private var cadenceStartNanos = 0L
+    private var cadenceFrames = 0L
     private var timestampOffset = 0
 
-    override fun getPollsPerTick(): Int {
-        val remaining = queue.remainingCapacity
-        if (remaining < capacity) {
-            drainedSince = 0L
-        } else if (drainedSince == 0L) {
-            drainedSince = System.nanoTime()
-        }
-        return remaining
-    }
+    override fun getPollsPerTick() = queue.remainingCapacity
 
     override fun canSendFrame() = connection.connectionHandler is DiscordUDPConnection
 
@@ -127,18 +117,25 @@ private class GapAwareUdpQueueOpusFramePoller(
         val address = handler.serverAddress
         if (address !is InetSocketAddress) return
 
-        if (drainedSince != 0L) {
-            val idleFrames = (System.nanoTime() - drainedSince) / FRAME_NANOS - 1
-            if (idleFrames > 0) timestampOffset += (idleFrames * FRAME_SAMPLES).toInt()
-            drainedSince = 0L
-        }
+        /* udpqueue sends one packet every 20 ms from the first one and restarts that cadence after falling 40 ms behind */
+        val now = System.nanoTime()
+        val sameAddress = lastAddress == address
+        val late = now - cadenceStartNanos - cadenceFrames * FRAME_NANOS
+        val restart = !sameAddress || late >= 2 * FRAME_NANOS
+        val offset = if (restart && sameAddress) timestampOffset + (late * 48_000 / 1_000_000_000).toInt() else timestampOffset
 
-        val packet = handler.createPacket(codec.type, codec.payloadType, timestamp + timestampOffset, buf, len, false) ?: return
+        val packet = handler.createPacket(codec.type, codec.payloadType, timestamp + offset, buf, len, false) ?: return
         try {
-            if (lastAddress != null && lastAddress != address) {
-                queue = pool.nextWrapper
+            if (!sameAddress) {
+                if (lastAddress != null) queue = pool.nextWrapper
+                lastAddress = address
             }
-            lastAddress = address
+            if (restart) {
+                cadenceStartNanos = now
+                cadenceFrames = 0L
+            }
+            cadenceFrames++
+            timestampOffset = offset
             queue.queuePacket(packet.nioBuffer(), address)
         } finally {
             packet.release()

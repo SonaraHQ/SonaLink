@@ -28,15 +28,15 @@ class UdpQueueTimestampTest {
     fun pauseDoesNotLookLikeNetworkDelay() {
         val pool = QueueManagerPool(1, 400)
         try {
-            val delay = maxArrivalDelayMs(GapAwareUdpQueueFramePollerFactory(pool, 20))
-            assertTrue(delay <= 60, "WebRTC would see $delay ms of network delay after a pause")
+            val shift = timelineShiftMs(GapAwareUdpQueueFramePollerFactory(pool))
+            assertTrue(shift in -25..5, "packets after the pause arrive $shift ms later than their RTP timestamps say")
         } finally {
             pool.close()
         }
     }
 
-    /* same estimate as webrtc PacketArrivalHistory::GetPacketArrivalDelayMs over its 2 s RTP window */
-    private fun maxArrivalDelayMs(factory: FramePollerFactory): Long {
+    /* webrtc PacketArrivalHistory reads a positive shift of arrival minus RTP time as network delay */
+    private fun timelineShiftMs(factory: FramePollerFactory): Long {
         val socket = DatagramSocket(0, InetAddress.getLoopbackAddress())
         val arrivals = ArrayList<LongArray>()
         val receiver = Thread {
@@ -93,18 +93,15 @@ class UdpQueueTimestampTest {
         receiver.join()
         options.eventLoopGroup.shutdownGracefully()
 
-        var maxDelay = 0L
         synchronized(arrivals) {
-            for (i in arrivals.indices) {
-                var reference = Long.MAX_VALUE
-                for (j in 0..i) {
-                    if (arrivals[j][1] + 2000 * 48 < arrivals[i][1]) continue
-                    reference = minOf(reference, arrivals[j][0] / 1_000_000 - arrivals[j][1] / 48)
-                }
-                maxDelay = maxOf(maxDelay, arrivals[i][0] / 1_000_000 - arrivals[i][1] / 48 - reference)
+            assertTrue(arrivals.size > 150, "only ${arrivals.size} packets received")
+            var gap = 1
+            for (i in 2 until arrivals.size) {
+                if (arrivals[i][0] - arrivals[i - 1][0] > arrivals[gap][0] - arrivals[gap - 1][0]) gap = i
             }
-            assertTrue(arrivals.size > 100, "only ${arrivals.size} packets received")
+            val before = LongArray(50) { arrivals[gap - 50 + it][0] / 1000 - arrivals[gap - 50 + it][1] * 1000 / 48 }.sorted()
+            val after = LongArray(50) { arrivals[gap + it][0] / 1000 - arrivals[gap + it][1] * 1000 / 48 }.sorted()
+            return (after[25] - before[25]) / 1000
         }
-        return maxDelay
     }
 }
