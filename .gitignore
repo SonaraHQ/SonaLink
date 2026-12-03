@@ -1,9 +1,7 @@
 /.idea/
 *.iml
 /logs/
-/target/
 /LavalinkServer/application.yml
-*/dependency-reduced-pom.xml
 .gradle/*
 build/*
 *.jar
@@ -11,8 +9,6 @@ build/*
 .project
 .classpath
 .settings
-/Testbot/build/
-/Testbot/out/
 /plugin-api/build/
 /plugin-api/out/
 /protocol/build/
@@ -20,7 +16,6 @@ build/*
 application.yml
 LavalinkServer/plugins
 .cache/
-site/
 .DS_Store
 .kotlin/
 bin/
