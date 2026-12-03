@@ -1,6 +1,6 @@
 # SonaLink
 
-<img align="right" src="/branding/lavalink.svg" width=200 alt="Lavalink logo">
+<img align="right" src="/branding/sonalink.webp" width=200 alt="SonaLink logo">
 
 SonaLink is a fork of [Lavalink](https://github.com/lavalink-devs/Lavalink), a standalone audio sending node based on [SonaPlayer](https://github.com/SonaraHQ/SonaPlayer) (our fork of [Lavaplayer](https://github.com/lavalink-devs/lavaplayer)) and [Koe](https://github.com/KyokoBot/koe).
 Your bot sends audio to Discord without it ever reaching any of your shards.
