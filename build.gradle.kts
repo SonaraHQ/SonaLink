@@ -9,7 +9,6 @@ plugins {
     id("com.gorylenko.gradle-git-properties") version "4.0.1"
     id("org.ajoberstar.grgit") version "5.3.3"
     id("org.springframework.boot") version "4.2.0" apply false
-    id("org.sonarqube") version "7.6.0.18749"
     id("com.adarshr.test-logger") version "4.0.0"
     id("org.jetbrains.kotlin.jvm") version "2.4.21"
     id("org.jetbrains.kotlin.plugin.allopen") version "2.4.21"
@@ -47,11 +46,6 @@ allprojects {
 }
 
 subprojects {
-    if (project.hasProperty("includeAnalysis")) {
-        project.logger.lifecycle("applying analysis plugins")
-        apply(from = "../analysis.gradle")
-    }
-
     tasks.withType<KotlinCompile> {
         compilerOptions.jvmTarget = JvmTarget.JVM_25
     }

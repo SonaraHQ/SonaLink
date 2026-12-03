@@ -20,7 +20,7 @@ body:
     id: plugin
     attributes:
       label: Could this be a plugin instead?
-      description: Make your case as to whether this needs to be part of Lavalink itself.
+      description: Make your case as to whether this needs to be part of SonaLink itself.
     validations:
       required: true
   - type: checkboxes

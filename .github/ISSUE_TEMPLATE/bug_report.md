@@ -21,14 +21,14 @@ Steps to reproduce the behavior:
 <!-- A clear and concise description of what you expected to happen.  -->
 
 ## Version info
-**Client used:** <!-- The library you use to connect to Lavalink -->
+**Client used:** <!-- The library you use to connect to SonaLink -->
 
 Output of `java -version`:
 ```
 (paste here)
 ```
 
-Lavalink Logs:
+SonaLink Logs:
 ```
 (paste here)
 ```
