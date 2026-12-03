@@ -138,9 +138,9 @@ tasks {
 
         if (findProperty("targetPlatform") == "musl") {
             archiveFileName = "SonaLink-musl.jar"
-            // Exclude base dependency jar
+            // Exclude the full natives jar: lavaplayerNativesJar adds its musl natives, and is named lavaplayer-natives-*-musl.jar
             exclude {
-                it.name.contains("lavaplayer-natives-fork") || (it.name.contains("udpqueue-native-") && !it.name.contains("musl"))
+                (it.name.startsWith("lavaplayer-natives-") && !it.name.endsWith("-musl.jar")) || (it.name.contains("udpqueue-native-") && !it.name.contains("musl"))
             }
 
             // Add custom jar
