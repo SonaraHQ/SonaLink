@@ -17,7 +17,7 @@ The most noteworthy of these, as well as any features and breaking changes, are 
   * Local files without a title tag get their file name as the title
 
 # SonaLink v1.0.0
-First SonaLink release, based on Lavalink v4.2.2. The v4 REST and WebSocket API and the plugin API are unchanged.
+First SonaLink release, based on Lavalink v4.2.2. The v4 REST and WebSocket API are unchanged apart from the removals listed below. In the plugin API, `Error.timestamp` is now a `kotlin.time.Instant` instead of a `kotlinx.datetime.Instant`.
 
 * Pauses, skips and short gaps between tracks no longer build up delay in Discord clients: RTP timestamps follow the time that passed while nothing played, and track playback gaps are filled with silence
 * Speaking stop is sent to Discord again (`lavalink.server.sendSpeakingStop`, enabled by default)
