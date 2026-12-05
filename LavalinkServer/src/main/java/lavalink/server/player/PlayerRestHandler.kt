@@ -56,6 +56,14 @@ class PlayerRestHandler(
     ): ResponseEntity<Player> {
         val context = socketContext(socketServer, sessionId)
 
+        @Suppress("DEPRECATION")
+        if (playerUpdate.encodedTrack is Omissible.Present || playerUpdate.identifier is Omissible.Present) {
+            throw ResponseStatusException(
+                HttpStatus.BAD_REQUEST,
+                "The top-level encodedTrack and identifier fields were removed, use track.encoded or track.identifier"
+            )
+        }
+
         val track = playerUpdate.track
         val encodedTrack = track.ifPresent { it.encoded } ?: Omissible.Omitted()
         val identifier = track.ifPresent { it.identifier } ?: Omissible.Omitted()

@@ -46,6 +46,7 @@ lavalink:
     sendSpeakingStop: true # Tells Discord when playback stops so clients reset their audio buffer. Disabling it can make clients speed up the audio after a pause or a skip.
     youtubePlaylistLoadLimit: 6 # Number of pages at 100 each
     playerUpdateInterval: 5 # How frequently to send player updates to clients, in seconds
+    websocketSendTimeoutMs: 10000 # How long a message to a client can take to send before the websocket is closed. 0 or less never closes a client that stops reading
     soundcloudSearchEnabled: true
     soundcloudFilterOutPreviewTracks: false
     gc-warnings: true

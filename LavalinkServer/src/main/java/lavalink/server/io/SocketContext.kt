@@ -38,6 +38,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.web.socket.CloseStatus
 import org.springframework.web.socket.WebSocketSession
 import org.springframework.web.socket.adapter.standard.StandardWebSocketSession
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.SocketException
 import java.util.*
@@ -70,7 +71,7 @@ class SocketContext(
     @Volatile
     var sessionPaused = false
     private val resumeEventQueue = ConcurrentLinkedQueue<String>()
-    private val sendQueue = ConcurrentLinkedQueue<String>()
+    private val sendQueue = ConcurrentLinkedDeque<String>()
     private val sending = AtomicBoolean()
 
     /** Null means disabled. See implementation notes */
@@ -154,14 +155,16 @@ class SocketContext(
     private fun send(payload: String) {
         eventEmitter.onWebSocketMessageOut(payload)
 
-        if (sessionPaused) {
-            resumeEventQueue.add(payload)
-            return
+        synchronized(sendQueue) {
+            if (sessionPaused) {
+                resumeEventQueue.add(payload)
+                return
+            }
+
+            if (!session.isOpen) return
+
+            sendQueue.add(payload)
         }
-
-        if (!session.isOpen) return
-
-        sendQueue.add(payload)
         flushSendQueue()
     }
 
@@ -176,18 +179,37 @@ class SocketContext(
             return
         }
         try {
-            current.nativeSession.asyncRemote.sendText(payload) { result ->
-                when {
-                    result.isOK -> log.trace("Sent {}", payload)
-                    !current.isOpen -> log.debug("Dropped message for closed websocket session {}: {}", sessionId, result.exception.message)
-                    else -> log.error("Error", result.exception)
+            val remote = current.nativeSession.asyncRemote
+            /* tomcat fails every send at once with a timeout of 0, a negative one means no timeout */
+            remote.sendTimeout = if (serverConfig.websocketSendTimeoutMs > 0) serverConfig.websocketSendTimeoutMs else -1
+            remote.sendText(payload) { result ->
+                if (result.isOK) {
+                    log.trace("Sent {}", payload)
+                    sending.set(false)
+                    flushSendQueue()
+                    return@sendText
                 }
+                val kept = synchronized(sendQueue) { session === current && sendQueue.offerFirst(payload) }
                 sending.set(false)
-                flushSendQueue()
+                if (!kept) {
+                    log.debug("Dropped message for replaced websocket session {}: {}", sessionId, result.exception.message)
+                    flushSendQueue()
+                    return@sendText
+                }
+                if (!current.isOpen) return@sendText
+                /* tomcat closes the socket after a failed or timed out send but leaves the session open, so afterConnectionClosed never runs */
+                log.warn("Closing websocket session {} after a failed send: {}", sessionId, result.exception.toString())
+                try {
+                    current.close(CloseStatus.SESSION_NOT_RELIABLE)
+                } catch (e: IOException) {
+                    log.debug("Failed to close websocket session {}: {}", sessionId, e.message)
+                }
             }
         } catch (e: IllegalStateException) {
-            log.debug("Dropped message for closed websocket session {}: {}", sessionId, e.message)
+            val kept = synchronized(sendQueue) { session === current && !current.isOpen && sendQueue.offerFirst(payload) }
+            if (!kept) log.debug("Dropped message for websocket session {}: {}", sessionId, e.message)
             sending.set(false)
+            if (session !== current) flushSendQueue()
         }
     }
 
@@ -197,15 +219,22 @@ class SocketContext(
     fun stopResumeTimeout() = sessionTimeoutFuture?.cancel(false) ?: false
 
     fun resume(session: WebSocketSession) {
-        sessionPaused = false
-        this.session = session
-        sendMessage(Message.Serializer, Message.ReadyEvent(true, sessionId))
-        log.info("Replaying ${resumeEventQueue.size} events")
+        val ready = json.encodeToString(Message.Serializer, Message.ReadyEvent(true, sessionId))
+        eventEmitter.onWebSocketMessageOut(ready)
+        log.info("Replaying ${sendQueue.size + resumeEventQueue.size} events")
 
-        // Bulk actions are not guaranteed to be atomic, so we need to do this imperatively
-        while (resumeEventQueue.isNotEmpty()) {
-            send(resumeEventQueue.remove())
+        /* messages the old session never sent go after ready and before the events queued while paused */
+        synchronized(sendQueue) {
+            this.session = session
+            sendQueue.offerFirst(ready)
+            while (true) {
+                val payload = resumeEventQueue.poll() ?: break
+                eventEmitter.onWebSocketMessageOut(payload)
+                sendQueue.add(payload)
+            }
+            sessionPaused = false
         }
+        flushSendQueue()
 
         players.values.forEach { SocketServer.sendPlayerUpdate(this, it) }
     }
