@@ -3,6 +3,9 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
+# Unreleased
+* `PATCH /v4/sessions/{sessionId}/players/{guildId}` returns 400 for the removed top-level `encodedTrack` and `identifier` fields instead of ignoring them
+
 # SonaLink v1.1.1
 * `SonaLink-musl.jar` no longer bundles the full natives jar next to the musl natives
 * Logs show `[SonaLink]` as the application name. Config server clients that do not set `spring.cloud.config.name` still fetch `Lavalink.yml`
