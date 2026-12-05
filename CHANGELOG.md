@@ -4,6 +4,7 @@ Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
 # Unreleased
+* Added the `websocketSendTimeoutMs` config option (default `10000`). A client that stops reading its websocket is disconnected after this delay, and with resuming enabled the messages it missed are replayed after `ready`
 * `PATCH /v4/sessions/{sessionId}/players/{guildId}` returns 400 for the removed top-level `encodedTrack` and `identifier` fields instead of ignoring them
 
 # SonaLink v1.1.1

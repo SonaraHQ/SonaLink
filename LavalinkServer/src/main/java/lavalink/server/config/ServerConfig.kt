@@ -39,6 +39,7 @@ class ServerConfig {
     var useSeekGhosting: Boolean? = null
     var youtubePlaylistLoadLimit: Int? = null
     var playerUpdateInterval: Int = 5
+    var websocketSendTimeoutMs: Long = 10_000
     var isGcWarnings = true
     var isSendSpeakingStop = true
     var isSoundcloudSearchEnabled = true
