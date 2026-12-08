@@ -31,6 +31,7 @@ import com.sedmelluq.discord.lavaplayer.track.playback.MutableAudioFrame
 import dev.arbjerg.lavalink.api.AudioPluginInfoModifier
 import dev.arbjerg.lavalink.api.IPlayer
 import io.netty.buffer.ByteBuf
+import lavalink.server.config.SkippableFrameProvider
 import lavalink.server.config.ServerConfig
 import lavalink.server.io.SocketContext
 import lavalink.server.io.SocketServer.Companion.sendPlayerUpdate
@@ -38,7 +39,6 @@ import lavalink.server.player.filters.FilterChain
 import moe.kyokobot.koe.MediaConnection
 import moe.kyokobot.koe.codec.OpusCodecInfo
 import moe.kyokobot.koe.codec.CodecInstance
-import moe.kyokobot.koe.media.AudioFrameProvider
 import java.nio.ByteBuffer
 import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
@@ -126,7 +126,7 @@ class LavalinkPlayer(
         )
     }
 
-    private inner class Provider : AudioFrameProvider {
+    private inner class Provider : SkippableFrameProvider {
         private val gapFillNanos = TimeUnit.SECONDS.toNanos(3)
         private var lastFrameNanos = 0L
         private var fillingGap = false
@@ -135,6 +135,10 @@ class LavalinkPlayer(
         }
 
         override fun dispose() {}
+
+        override fun skipFrame() {
+            audioPlayer.provide(mutableFrame)
+        }
 
         /* koe only advances the RTP timestamp for sent packets, so a gap looks like network delay to Discord clients */
         override fun canProvide(): Boolean {

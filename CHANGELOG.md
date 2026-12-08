@@ -3,6 +3,9 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
+# SonaLink v1.2.1
+* Fixed tracks ending with `cleanup` about a minute after the bot is left alone in a voice channel. Since koe 3.1.0, no audio is read until the DAVE key is ready, and that key never comes while nobody else is in the channel, so Lavaplayer cleaned up the idle player. The track now keeps playing in real time while the bot is alone, without sending anything, and the audio comes back when someone joins
+
 # SonaLink v1.2.0
 * Added the `websocketSendTimeoutMs` config option (default `10000`). A client that stops reading its websocket is disconnected after this delay, and with resuming enabled the messages it missed are replayed after `ready`
 * A resumed session gets `ready` first, then the messages the old connection never sent, then the events queued while paused, without loss or duplicates

@@ -8,7 +8,9 @@ import moe.kyokobot.koe.KoeOptions
 import moe.kyokobot.koe.MediaConnection
 import moe.kyokobot.koe.codec.CodecInstance
 import moe.kyokobot.koe.codec.OpusCodecInfo
+import moe.kyokobot.koe.internal.MediaConnectionImpl
 import moe.kyokobot.koe.internal.handler.DiscordUDPConnection
+import moe.kyokobot.koe.media.AudioFrameProvider
 import moe.kyokobot.koe.poller.AbstractFramePoller
 import moe.kyokobot.koe.poller.AbstractOpusFramePoller
 import moe.kyokobot.koe.poller.FramePollerFactory
@@ -20,6 +22,7 @@ import org.springframework.context.annotation.Configuration
 import java.net.InetSocketAddress
 
 private const val FRAME_NANOS = OpusCodecInfo.FRAME_DURATION * 1_000_000L
+private const val DAVE_WAIT_NANOS = 2_000_000_000L
 
 @Configuration
 class KoeConfiguration(val serverConfig: ServerConfig) {
@@ -90,6 +93,10 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
     }.create()
 }
 
+interface SkippableFrameProvider : AudioFrameProvider {
+    fun skipFrame()
+}
+
 class GapAwareUdpQueueFramePollerFactory(private val pool: QueueManagerPool) : FramePollerFactory {
     override fun createFramePoller(codec: CodecInstance, connection: MediaConnection): AbstractFramePoller? =
         if (codec.info is OpusCodecInfo) GapAwareUdpQueueOpusFramePoller(pool, codec, connection) else null
@@ -106,10 +113,37 @@ private class GapAwareUdpQueueOpusFramePoller(
     private var cadenceStartNanos = 0L
     private var cadenceFrames = 0L
     private var timestampOffset = 0
+    private var daveWaitStart: Long? = null
+    private var skippedFrames = 0L
 
     override fun getPollsPerTick() = queue.remainingCapacity
 
     override fun canSendFrame() = connection.connectionHandler is DiscordUDPConnection
+
+    /* koe polls no frame until the DAVE key is ready, which never comes while the bot is alone in the channel, and Lavaplayer cleans up a player nobody polls for a minute: past a short wait, frames are skipped in real time so the track keeps playing */
+    override fun pollAndSend(): Boolean {
+        val dave = (connection as? MediaConnectionImpl)?.daveManager
+        val provider = resolveProvider()
+        if (dave == null || dave.isReadyToSend || !canSendFrame() || provider !is SkippableFrameProvider) {
+            daveWaitStart = null
+            return super.pollAndSend()
+        }
+
+        val now = System.nanoTime()
+        val start = daveWaitStart ?: now.also {
+            daveWaitStart = it
+            skippedFrames = 0L
+        }
+        val skipping = now - start - DAVE_WAIT_NANOS
+        if (skipping < 0) return false
+
+        val due = skipping / FRAME_NANOS + 1
+        while (skippedFrames < due) {
+            provider.skipFrame()
+            skippedFrames++
+        }
+        return false
+    }
 
     override fun sendFramePayload(buf: ByteBuf, len: Int, timestamp: Int) {
         val handler = connection.connectionHandler
