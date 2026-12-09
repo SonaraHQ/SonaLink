@@ -64,7 +64,7 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
             return@apply
         }
 
-        val nasSupported = supportedSystems.any { it.osType == systemType?.osType && it.architectureType == systemType.architectureType }
+        val nasSupported = systemType != null && supportedSystems.any { it.osType == systemType.osType && it.architectureType == systemType.architectureType }
 
         if (nasSupported) {
             log.info("Enabling JDA-NAS")

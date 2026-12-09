@@ -36,7 +36,7 @@ fun VersionCatalogBuilder.spring() {
 
 fun VersionCatalogBuilder.voice() {
     // SonaPlayer, our Lavaplayer fork: https://github.com/SonaraHQ/SonaPlayer
-    version("lavaplayer", "1.0.0")
+    version("lavaplayer", "1.0.1")
     version("koe", "3.1.0")
 
     library("lavaplayer", "com.github.SonaraHQ.SonaPlayer", "lavaplayer").versionRef("lavaplayer")
@@ -74,7 +74,7 @@ fun VersionCatalogBuilder.metrics() {
 }
 
 fun VersionCatalogBuilder.common() {
-    version("kotlin", "2.4.21")
+    version("kotlin", "2.5.0")
 
     library("kotlin-reflect", "org.jetbrains.kotlin", "kotlin-reflect").versionRef("kotlin")
     library("kotlin-stdlib-jdk8", "org.jetbrains.kotlin", "kotlin-stdlib-jdk8").versionRef("kotlin")
@@ -82,7 +82,7 @@ fun VersionCatalogBuilder.common() {
     library("kotlinx-serialization-json", "org.jetbrains.kotlinx", "kotlinx-serialization-json").version("1.13.0")
 
     library("logback", "ch.qos.logback", "logback-classic").version("1.6.8")
-    library("sentry-logback", "io.sentry", "sentry-logback").version("8.66.0")
+    library("sentry-logback", "io.sentry", "sentry-logback").version("8.67.0")
 }
 
 fun VersionCatalogBuilder.other() {
