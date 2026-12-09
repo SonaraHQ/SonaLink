@@ -10,7 +10,10 @@ class ShutdownHandler(private val socketServer: SocketServer) : Thread("lavalink
     override fun run() {
         socketServer.contexts.forEach {
             // don't care about exceptions here, the JVM's shutting down anyway.
-            it.runCatching { closeWebSocket(CloseStatus.GOING_AWAY.code) }
+            try {
+                it.closeWebSocket(CloseStatus.GOING_AWAY.code)
+            } catch (e: Throwable) {
+            }
         }
     }
 }
