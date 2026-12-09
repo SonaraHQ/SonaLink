@@ -3,6 +3,12 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
+# SonaLink v1.2.2
+* Switched to [SonaPlayer `1.0.1`](https://github.com/SonaraHQ/SonaPlayer/releases/tag/1.0.1). It adds:
+  * SoundCloud tracks play again: SoundCloud now serves them only as AAC over HLS, so loading them failed with `Did not detect any supported formats`
+  * SoundCloud search results and liked lists skip DRM-protected tracks instead of failing
+  * Native decoders and encoders are freed with `Cleaner` instead of `finalize()`
+
 # SonaLink v1.2.1
 * Fixed tracks ending with `cleanup` about a minute after the bot is left alone in a voice channel. Since koe 3.1.0, no audio is read until the DAVE key is ready, and that key never comes while nobody else is in the channel, so Lavaplayer cleaned up the idle player. The track now keeps playing in real time while the bot is alone, without sending anything, and the audio comes back when someone joins
 
