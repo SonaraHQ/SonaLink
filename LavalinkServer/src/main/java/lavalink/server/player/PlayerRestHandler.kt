@@ -8,6 +8,7 @@ import dev.arbjerg.lavalink.api.AudioPluginInfoModifier
 import dev.arbjerg.lavalink.protocol.v4.*
 import lavalink.server.config.ServerConfig
 import lavalink.server.io.SocketServer
+import lavalink.server.metrics.SearchMetrics
 import lavalink.server.player.filters.FilterChain
 import lavalink.server.util.*
 import moe.kyokobot.koe.VoiceServerInfo
@@ -23,6 +24,7 @@ class PlayerRestHandler(
     private val filterExtensions: List<AudioFilterExtension>,
     private val pluginInfoModifiers: List<AudioPluginInfoModifier>,
     serverConfig: ServerConfig,
+    private val searchMetrics: SearchMetrics? = null
 ) {
 
     companion object {
@@ -122,6 +124,7 @@ class PlayerRestHandler(
                             .setChannelId(it.channelId!!.toLong())
                             .build()
                     ).exceptionally {
+                        context.koe.destroyConnection(guildId)
                         throw ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Failed to connect to voice server")
                     }.toCompletableFuture().join()
                     player.provideTo(conn)
@@ -210,6 +213,7 @@ class PlayerRestHandler(
                 }
 
                 player.play(newTrack)
+                searchMetrics?.recordPlay(newTrack.sourceManager?.sourceName ?: "")
                 player.provideTo(context.getMediaConnection(player))
             } ?: player.stop()
         }
