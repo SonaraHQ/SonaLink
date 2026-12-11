@@ -155,8 +155,9 @@ final class SocketServer(
                 removed.shutdown()
             }
 
-            resumableSessions[context.sessionId] = context
+            // Pause first: a client resuming in between would be paused again and shut down by the resume timeout
             context.pause()
+            resumableSessions[context.sessionId] = context
             log.info(
                 "Connection closed from ${session.remoteAddress} with status $status -- " +
                         "Session can be resumed within the next ${context.resumeTimeout} seconds with id ${context.sessionId}",
@@ -173,8 +174,10 @@ final class SocketServer(
     }
 
     internal fun onSessionResumeTimeout(context: SocketContext) {
-        resumableSessions.remove(context.sessionId)
-        context.shutdown()
+        // The session may have been resumed just before the timeout
+        if (resumableSessions.remove(context.sessionId, context)) {
+            context.shutdown()
+        }
     }
 
     internal fun canResume(id: String) = resumableSessions[id]?.stopResumeTimeout() ?: false
