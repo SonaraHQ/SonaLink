@@ -47,6 +47,15 @@ class ServerConfig {
     var ratelimit: RateLimitConfig? = null
     var httpConfig: HttpConfig? = null
     var filters: Map<String, Boolean> = mapOf()
+        /* the environment variable FILTERS_CHANNEL_MIX arrives as `channel.mix`. Entries come in order of precedence, so the first one wins */
+        set(value) {
+            field = buildMap {
+                for ((key, enabled) in value) {
+                    putIfAbsent(key.replace(Regex("\\.(.)")) { it.groupValues[1].uppercase() }, enabled)
+                    putIfAbsent(key, enabled)
+                }
+            }
+        }
     var timeouts: TimeoutsConfig? = null
 }
 
