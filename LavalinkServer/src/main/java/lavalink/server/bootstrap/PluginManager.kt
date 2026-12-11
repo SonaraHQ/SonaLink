@@ -14,6 +14,8 @@ import java.net.HttpURLConnection
 import java.net.URLClassLoader
 import java.net.URI
 import java.nio.channels.Channels
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.util.*
 import java.util.jar.JarFile
 
@@ -21,6 +23,7 @@ import java.util.jar.JarFile
 class PluginManager(val config: PluginsConfig) {
     companion object {
         private val log: Logger = LoggerFactory.getLogger(PluginManager::class.java)
+        private const val CONNECT_TIMEOUT_MS = 10_000
     }
 
     final val pluginManifests: MutableList<PluginManifest> = mutableListOf()
@@ -67,28 +70,39 @@ class PluginManager(val config: PluginsConfig) {
             val jars = pluginJars.filter { it.manifest.name == declaration.name }.takeIf { it.isNotEmpty() }
                 ?: pluginJars.filter { matchName(it, declaration.name) }
 
-            var hasCurrentVersion = false
+            val (currentJars, outdatedJars) = jars.partition { it.manifest.version == declaration.version }
+            val file = File(directory, declaration.canonicalJarName)
 
-            for (jar in jars) {
-                if (jar.manifest.version == declaration.version) {
-                    hasCurrentVersion = true
-                    // Don't clean up the jar if it's a current version.
-                    continue
+            // Delete other versions only once the declared one is there, so an unreachable repository doesn't remove a working plugin.
+            if (currentJars.isNotEmpty() || downloadPlugin(declaration, file, outdatedJars)) {
+                for (jar in outdatedJars) {
+                    // The download has already replaced this one.
+                    if (currentJars.isEmpty() && jar.file == file) continue
+
+                    if (!jar.file.delete()) throw RuntimeException("Failed to delete ${jar.file.path}")
+                    log.info("Deleted ${jar.file.path} (new version: ${declaration.version})")
                 }
-
-                // Delete versions of the plugin that aren't the same as declared version.
-                if (!jar.file.delete()) throw RuntimeException("Failed to delete ${jar.file.path}")
-                log.info("Deleted ${jar.file.path} (new version: ${declaration.version})")
-
             }
 
-            if (!hasCurrentVersion) {
-                val url = declaration.url
-                val file = File(directory, declaration.canonicalJarName)
-                downloadJar(file, url)
+            try {
+                checkPluginForUpdates(declaration)
+            } catch (e: Exception) {
+                log.warn("Failed to check for updates for ${declaration.name}: $e")
             }
+        }
+    }
 
-            checkPluginForUpdates(declaration)
+    private fun downloadPlugin(declaration: Declaration, file: File, installed: List<PluginJar>): Boolean {
+        val download = File(file.path + ".tmp")
+        return try {
+            downloadJar(download, declaration.url)
+            Files.move(download.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+            true
+        } catch (e: Exception) {
+            download.delete()
+            val fallback = if (installed.isEmpty()) "starting without it" else "keeping version ${installed.joinToString { it.manifest.version }}"
+            log.error("Failed to download plugin '${declaration.name}' from ${declaration.url}, $fallback", e)
+            false
         }
     }
 
@@ -97,6 +111,8 @@ class PluginManager(val config: PluginsConfig) {
         val metadataUrl = baseSplitPath.joinToString("/") + "/maven-metadata.xml"
 
         val conn = URI(metadataUrl).toURL().openConnection() as HttpURLConnection
+        conn.connectTimeout = CONNECT_TIMEOUT_MS
+        conn.readTimeout = CONNECT_TIMEOUT_MS
 
         if (conn.responseCode != HttpURLConnection.HTTP_OK) {
             log.warn("Failed to check for updates for ${declaration.name}: ${conn.responseMessage}")
@@ -136,7 +152,9 @@ class PluginManager(val config: PluginsConfig) {
             log.info("Downloading $url")
         }
 
-        Channels.newChannel(URI(url).toURL().openStream()).use { input ->
+        // No read timeout: JitPack only answers once it has built the plugin
+        val conn = URI(url).toURL().openConnection().apply { connectTimeout = CONNECT_TIMEOUT_MS }
+        Channels.newChannel(conn.inputStream).use { input ->
             FileOutputStream(output).use { it.channel.transferFrom(input, 0, Long.MAX_VALUE) }
         }
 
