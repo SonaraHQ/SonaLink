@@ -65,6 +65,17 @@ lavalink:
       connectTimeoutMs: 3000
       connectionRequestTimeoutMs: 3000
       socketTimeoutMs: 3000
+    #koe: # (Advanced) Options of Koe, the voice library. The defaults are fine for most nodes.
+      # How to pick the encryption mode for Discord voice servers:
+      #   heuristic: AES if the JVM uses hardware AES instructions, otherwise ChaCha20
+      #   serverOrder: the first mode the voice server offers
+      #   preferring: the first offered mode from `ciphers`
+      #   benchmark: measures all modes at startup and takes the fastest
+      #cipherPreferencePolicy: "heuristic"
+      #ciphers: ["aead_aes256_gcm_rtpsize", "aead_xchacha20_poly1305_rtpsize"]
+      #daveLogging: true # Logs messages of libdave, which encrypts the audio end-to-end
+      #gatewayConnectTimeoutMs: 10000 # How long to wait for the connection to the Discord voice gateway. 0 disables the timeout
+      #verifyWSSHostname: true # Verifies the hostname in the TLS certificate of the voice gateway. Disabling it makes the connection insecure
 
 metrics:
   prometheus:

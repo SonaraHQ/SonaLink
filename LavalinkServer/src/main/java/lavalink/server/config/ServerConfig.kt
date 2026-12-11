@@ -57,6 +57,7 @@ class ServerConfig {
             }
         }
     var timeouts: TimeoutsConfig? = null
+    var koe: KoeConfig = KoeConfig()
 }
 
 class TimeoutsConfig {

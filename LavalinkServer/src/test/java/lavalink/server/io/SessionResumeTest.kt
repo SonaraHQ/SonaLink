@@ -1,6 +1,9 @@
 package lavalink.server.io
 
+import lavalink.server.config.GapAwareUdpQueueFramePollerFactory
+import moe.kyokobot.koe.KoeOptions
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -25,6 +28,9 @@ class SessionResumeTest {
 
     @Autowired
     lateinit var socketServer: SocketServer
+
+    @Autowired
+    lateinit var koeOptions: KoeOptions
 
     private val http = HttpClient.newHttpClient()
 
@@ -54,6 +60,11 @@ class SessionResumeTest {
             .method("PATCH", HttpRequest.BodyPublishers.ofString(body)).build(),
         HttpResponse.BodyHandlers.ofString()
     )
+
+    @Test
+    fun usesGapAwareFramePoller() {
+        assertInstanceOf(GapAwareUdpQueueFramePollerFactory::class.java, koeOptions.framePollerFactory)
+    }
 
     @Test
     fun rejectsTimeoutOfZeroWithoutChangingTheSession() {
