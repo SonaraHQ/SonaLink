@@ -10,6 +10,9 @@ RUN chown -R lavalink:lavalink /opt/Lavalink
 
 USER lavalink
 
+# A named volume takes over the owner of the directory it is mounted on
+RUN mkdir plugins
+
 COPY LavalinkServer/build/libs/SonaLink.jar SonaLink.jar
 
 ENTRYPOINT ["java", "--sun-misc-unsafe-memory-access=allow", "-jar", "SonaLink.jar"]
