@@ -3,6 +3,19 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
+# SonaLink v1.3.0
+Includes the fixes and features of [Lavalink `4.3.0`](https://github.com/lavalink-devs/Lavalink/releases/tag/4.3.0) that SonaLink did not have yet.
+* Updated koe to [`3.2.0`](https://github.com/KyokoBot/koe/releases/tag/3.2.0), which keeps the path of voice server endpoints
+* Added the `lavalink.server.koe` config options: `cipherPreferencePolicy`, `ciphers`, `daveLogging`, `gatewayConnectTimeoutMs` and `verifyWSSHostname`. The defaults behave as before
+* Added the Prometheus metrics `lavalink_item_load_results_total` and `lavalink_tracks_played_total`. Unlike in Lavalink, plays have no guild id label, because it adds a series for every guild
+* SonaLink starts when a plugin repository is unreachable. The installed version of a plugin is only deleted once the new one is downloaded, so it keeps working in the meantime
+* Fixed races when a session is resumed, which could pause the session again or shut it down
+* `PATCH /v4/sessions/{sessionId}` returns 400 for a resume `timeout` of 0 or less
+* `/v4/loadtracks` returns an `error` result instead of a 500 when a loaded track or playlist cannot be encoded
+* Filters with camelCase names can be disabled through environment variables, like `LAVALINK_SERVER_FILTERS_CHANNEL_MIX=false`
+* A named volume mounted on the plugins directory of the Docker images is writable
+* A voice connection that failed to connect is destroyed, so the player no longer reports its voice state
+
 # SonaLink v1.2.2
 * Switched to [SonaPlayer `1.0.1`](https://github.com/SonaraHQ/SonaPlayer/releases/tag/1.0.1). It adds:
   * SoundCloud tracks play again: SoundCloud now serves them only as AAC over HLS, so loading them failed with `Did not detect any supported formats`
