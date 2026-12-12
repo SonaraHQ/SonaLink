@@ -37,7 +37,7 @@ fun VersionCatalogBuilder.spring() {
 fun VersionCatalogBuilder.voice() {
     // SonaPlayer, our Lavaplayer fork: https://github.com/SonaraHQ/SonaPlayer
     version("lavaplayer", "1.0.1")
-    version("koe", "3.1.0")
+    version("koe", "3.2.0")
 
     library("lavaplayer", "com.github.SonaraHQ.SonaPlayer", "lavaplayer").versionRef("lavaplayer")
     library("lavaplayer-ip-rotator", "com.github.SonaraHQ.SonaPlayer", "lavaplayer-ext-youtube-rotator").versionRef("lavaplayer")
