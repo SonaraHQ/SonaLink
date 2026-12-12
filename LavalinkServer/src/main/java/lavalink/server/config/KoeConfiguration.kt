@@ -7,7 +7,10 @@ import io.netty.buffer.ByteBuf
 import moe.kyokobot.koe.KoeOptions
 import moe.kyokobot.koe.MediaConnection
 import moe.kyokobot.koe.codec.CodecInstance
+import moe.kyokobot.koe.codec.DefaultCodecRegistry
 import moe.kyokobot.koe.codec.OpusCodecInfo
+import moe.kyokobot.koe.experimental.KoeOptionsExperimental
+import moe.kyokobot.koe.experimental.crypto.CipherPreferencePolicy
 import moe.kyokobot.koe.internal.MediaConnectionImpl
 import moe.kyokobot.koe.internal.handler.DiscordUDPConnection
 import moe.kyokobot.koe.media.AudioFrameProvider
@@ -46,10 +49,17 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
     )
 
     @Bean
-    fun koeOptions(): KoeOptions = KoeOptions.builder().apply {
+    fun koeOptions(): KoeOptions = KoeOptionsExperimental.builder().apply {
+        val koe = serverConfig.koe
+
+        // The experimental builder registers video codecs by default
+        setCodecRegistry(DefaultCodecRegistry())
         setDeafened(true)
         setSendSpeakingStop(serverConfig.isSendSpeakingStop)
-        setEnableDAVELogSink(true)
+        setCipherPreferencePolicy(createCipherPreferencePolicy(koe))
+        setEnableDAVELogSink(koe.daveLogging)
+        setGatewayConnectTimeout(koe.gatewayConnectTimeoutMs)
+        setVerifyWSSHostname(koe.verifyWSSHostname)
 
         val systemType: SystemType? = try {
             SystemType(DefaultArchitectureTypes.detect(), DefaultOperatingSystemTypes.detect())
@@ -91,6 +101,21 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
             )
         }
     }.create()
+
+    private fun createCipherPreferencePolicy(koe: KoeConfig): CipherPreferencePolicy {
+        log.info("Using ${koe.cipherPreferencePolicy} cipher preference policy")
+        return when (koe.cipherPreferencePolicy) {
+            CipherPreferencePolicyType.HEURISTIC -> CipherPreferencePolicy.heuristic()
+            CipherPreferencePolicyType.SERVER_ORDER -> CipherPreferencePolicy.serverOrder()
+            CipherPreferencePolicyType.PREFERRING -> {
+                if (koe.ciphers.isEmpty()) {
+                    log.warn("No ciphers specified for the preferring cipher preference policy, falling back to server order")
+                }
+                CipherPreferencePolicy.preferring(koe.ciphers)
+            }
+            CipherPreferencePolicyType.BENCHMARK -> CipherPreferencePolicy.benchmark()
+        }
+    }
 }
 
 interface SkippableFrameProvider : AudioFrameProvider {
