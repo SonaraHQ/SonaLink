@@ -44,7 +44,7 @@ jobs:
       - name: Upload Artifacts to GitHub Release
         uses: ncipollo/release-action@v1
         with:
-          artifacts: SonaLink.jar,SonaLink-musl.jar
+          artifacts: SonaLink.jar,SonaLink-musl.jar,start.bat,start.sh
           allowUpdates: true
           omitBodyDuringUpdate: true
           omitDraftDuringUpdate: true

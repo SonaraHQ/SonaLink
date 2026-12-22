@@ -5,6 +5,7 @@ The most noteworthy of these, as well as any features and breaking changes, are 
 
 # SonaLink v1.3.1
 * Switched to [SonaPlayer `1.0.2`](https://github.com/SonaraHQ/SonaPlayer/releases/tag/1.0.2), which fixes loud peaks flipping to the opposite sign from 400% volume up
+* Added `start.bat` for Windows and `start.sh` for Linux and macOS, which start `SonaLink.jar` without a command to type and tell you when Java is missing or older than 25
 * The example config sets `resamplingQuality` to `HIGH`
 
 # SonaLink v1.3.0
