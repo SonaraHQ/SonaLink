@@ -13,6 +13,7 @@ Your bot sends audio to Discord without it ever reaching any of your shards.
 * Download `SonaLink.jar` from the [latest release](https://github.com/SonaraHQ/SonaLink/releases/latest), or pull the Docker image `ghcr.io/sonarahq/sonalink:1` (`-alpine` and `-distroless` variants are also available). `latest` follows the latest release, `test` is built from every push to the `dev` branch
 * Pick one of the [up-to-date Lavalink clients](https://lavalink.dev/clients). Advanced users can create their own using the [API documentation](https://lavalink.dev/api/)
 * See the [server configuration documentation](https://lavalink.dev/configuration/) for configuring your SonaLink server
+* Start it with the launcher from the same release, placed next to `SonaLink.jar` and your `application.yml`: double-click `start.bat` on Windows, run `sh start.sh` on Linux and macOS. On Alpine Linux, first rename `SonaLink-musl.jar` to `SonaLink.jar`
 * Explore [available plugins](https://lavalink.dev/plugins) for extra features
 * See also the Lavalink [FAQ](https://lavalink.dev/getting-started/faq)
 <details>
@@ -22,6 +23,7 @@ Your bot sends audio to Discord without it ever reaching any of your shards.
 - [Features](#features)
 - [Requirements](#requirements)
 - [Hardware Support](#hardware-support)
+- [Contributing](#contributing)
 - [Changelog](#changelog)
 - [Versioning policy](#versioning-policy)
 
@@ -84,6 +86,10 @@ Here is a list of known working hardware:
 
 > [!NOTE]
 > The minimum supported version for glibc in DAVE is 2.35 (Ubuntu 22.04).
+
+## Contributing
+
+Start from the `dev` branch and open your pull request against it. `dev` is kept up to date with `master`, and every change is tested there before a release.
 
 ## Changelog
 

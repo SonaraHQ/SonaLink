@@ -3,6 +3,13 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
+# SonaLink v1.3.1
+* Switched to [SonaPlayer `1.0.3`](https://github.com/SonaraHQ/SonaPlayer/releases/tag/1.0.3). It adds:
+  * Loud peaks no longer flip to the opposite sign from 400% volume up
+  * A track that fails before playing anything always sends its exception first and ends as `loadFailed`, where it sometimes ended as `finished`
+* Added `start.bat` for Windows and `start.sh` for Linux and macOS, which start `SonaLink.jar` without a command to type and tell you when Java is missing or older than 25
+* The example config sets `resamplingQuality` to `HIGH`
+
 # SonaLink v1.3.0
 Includes the fixes and features of [Lavalink `4.3.0`](https://github.com/lavalink-devs/Lavalink/releases/tag/4.3.0) that SonaLink did not have yet.
 * Updated koe to [`3.2.0`](https://github.com/KyokoBot/koe/releases/tag/3.2.0), which keeps the path of voice server endpoints
