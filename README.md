@@ -23,6 +23,7 @@ Your bot sends audio to Discord without it ever reaching any of your shards.
 - [Features](#features)
 - [Requirements](#requirements)
 - [Hardware Support](#hardware-support)
+- [Contributing](#contributing)
 - [Changelog](#changelog)
 - [Versioning policy](#versioning-policy)
 
@@ -85,6 +86,10 @@ Here is a list of known working hardware:
 
 > [!NOTE]
 > The minimum supported version for glibc in DAVE is 2.35 (Ubuntu 22.04).
+
+## Contributing
+
+Start from the `dev` branch and open your pull request against it. `dev` is kept up to date with `master`, and every change is tested there before a release.
 
 ## Changelog
 
