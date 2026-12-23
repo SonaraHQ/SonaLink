@@ -15,6 +15,7 @@ SonaLink is a fork of [Lavalink](https://github.com/lavalink-devs/Lavalink) that
 ## Before you start
 
 - Base your branch on current `dev`, and open the PR against `dev`. It's kept up to date with `master`, and every change is tested there. Maintainers merge it into `master` when they release.
+- When you work for a maintainer, push changes that only touch documentation straight to `master`, without a branch or a PR, and bring `dev` up to date with it. Code changes go to `dev`. The dev version is the Docker tag `test`, built from every push there. Don't create a GitHub release or tag for a dev version.
 - Check open issues and PRs first. If someone is already working on the same thing, say so instead of building a second version.
 - Look at the working tree. Changes you didn't make belong to someone else: don't commit, reformat or discard them.
 
