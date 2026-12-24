@@ -1,7 +1,6 @@
 import com.vanniktech.maven.publish.JavadocJar
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin.Companion.kotlinNodeJsEnvSpec
 import org.jetbrains.kotlin.gradle.targets.jvm.tasks.KotlinJvmTest
 
 plugins {
@@ -20,21 +19,6 @@ kotlin {
     jvm {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_25
-        }
-    }
-
-    js {
-        nodejs()
-        browser()
-        compilations.all {
-            packageJson {
-                //language=RegExp
-                // npm doesn't support our versioning :(
-                val validVersion = """\d+\.\d+\.\d+""".toRegex()
-                if (!validVersion.matches(project.version.toString())) {
-                    version = "4.0.0"
-                }
-            }
         }
     }
 
@@ -76,12 +60,6 @@ kotlin {
             }
         }
 
-        named("jsTest") {
-            dependencies {
-                implementation(kotlin("test-js"))
-            }
-        }
-
         named("jvmTest") {
             dependencies {
                 implementation(kotlin("test-junit5"))
@@ -101,12 +79,5 @@ mavenPublishing {
 tasks {
     withType<KotlinJvmTest> {
         useJUnitPlatform()
-    }
-}
-
-// Use system Node.Js on NixOS
-if (System.getenv("NIX_PROFILES") != null) {
-    kotlinNodeJsEnvSpec.apply {
-        download = false
     }
 }
