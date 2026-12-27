@@ -9,7 +9,6 @@ import moe.kyokobot.koe.codec.CodecInstance
 import moe.kyokobot.koe.codec.OpusCodecInfo
 import moe.kyokobot.koe.media.AudioFrameProvider
 import moe.kyokobot.koe.poller.FramePollerFactory
-import moe.kyokobot.koe.poller.udpqueue.QueueManagerPool
 import moe.kyokobot.koe.internal.handler.DiscordUDPConnection
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -26,13 +25,8 @@ class UdpQueueTimestampTest {
 
     @Test
     fun pauseDoesNotLookLikeNetworkDelay() {
-        val pool = QueueManagerPool(1, 400)
-        try {
-            val shift = timelineShiftMs(GapAwareUdpQueueFramePollerFactory(pool))
-            assertTrue(shift in -25..5, "packets after the pause arrive $shift ms later than their RTP timestamps say")
-        } finally {
-            pool.close()
-        }
+        val shift = timelineShiftMs(GapAwareUdpQueueFramePollerFactory(UdpQueuePool(1, 400)))
+        assertTrue(shift in -25..5, "packets after the pause arrive $shift ms later than their RTP timestamps say")
     }
 
     /* webrtc PacketArrivalHistory reads a positive shift of arrival minus RTP time as network delay */

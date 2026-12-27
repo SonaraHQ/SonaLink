@@ -56,9 +56,6 @@ dependencies {
         // This version of SLF4J does not recognise Logback 1.2.3
         exclude(group = "org.slf4j", module = "slf4j-api")
     }
-    implementation(libs.koe.udpqueue) {
-        exclude(module="udp-queue")
-    }
     implementation(libs.bundles.libdave.natives)
     runtimeOnly(libs.libdave.impl.ffm)
     implementation(libs.bundles.udpqueue.natives) {
@@ -114,6 +111,7 @@ tasks {
 
     named<Test>("test") {
         useJUnitPlatform()
+        jvmArgs("--add-exports=java.base/sun.nio.ch=ALL-UNNAMED")
     }
 
     val nativesJar = register<Jar>("lavaplayerNativesJar") {
@@ -133,7 +131,7 @@ tasks {
 
     withType<BootJar> {
         archiveFileName = "SonaLink.jar"
-        manifest.attributes("Enable-Native-Access" to "ALL-UNNAMED")
+        manifest.attributes("Enable-Native-Access" to "ALL-UNNAMED", "Add-Exports" to "java.base/sun.nio.ch")
 
         if (findProperty("targetPlatform") == "musl") {
             archiveFileName = "SonaLink-musl.jar"

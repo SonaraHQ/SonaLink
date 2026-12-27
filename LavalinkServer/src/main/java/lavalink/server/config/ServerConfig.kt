@@ -34,6 +34,7 @@ class ServerConfig {
     var bufferDurationMs: Int? = null
     var frameBufferDurationMs: Int? = null
     var opusEncodingQuality: Int? = null
+    var opusBitrateKbps: Int? = null
     var resamplingQuality: ResamplingQuality? = null
     var trackStuckThresholdMs: Long? = null
     var useSeekGhosting: Boolean? = null

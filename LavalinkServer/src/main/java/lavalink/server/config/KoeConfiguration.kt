@@ -17,7 +17,6 @@ import moe.kyokobot.koe.media.AudioFrameProvider
 import moe.kyokobot.koe.poller.AbstractFramePoller
 import moe.kyokobot.koe.poller.AbstractOpusFramePoller
 import moe.kyokobot.koe.poller.FramePollerFactory
-import moe.kyokobot.koe.poller.udpqueue.QueueManagerPool
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.Bean
@@ -26,6 +25,7 @@ import java.net.InetSocketAddress
 
 private const val FRAME_NANOS = OpusCodecInfo.FRAME_DURATION * 1_000_000L
 private const val DAVE_WAIT_NANOS = 2_000_000_000L
+private const val DEFAULT_BUFFER_DURATION = 400
 
 @Configuration
 class KoeConfiguration(val serverConfig: ServerConfig) {
@@ -68,7 +68,7 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
         }
         log.info("OS: ${systemType?.osType ?: "unknown"}, Arch: ${systemType?.architectureType ?: "unknown"}")
 
-        var bufferSize = serverConfig.bufferDurationMs ?: QueueManagerPool.DEFAULT_BUFFER_DURATION
+        var bufferSize = serverConfig.bufferDurationMs ?: DEFAULT_BUFFER_DURATION
         if (bufferSize <= 0) {
             log.info("JDA-NAS is disabled! GC pauses may cause your bot to stutter during playback.")
             return@apply
@@ -79,13 +79,13 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
         if (nasSupported) {
             log.info("Enabling JDA-NAS")
             if (bufferSize < 40) {
-                log.warn("Buffer size of ${bufferSize}ms is illegal. Defaulting to ${QueueManagerPool.DEFAULT_BUFFER_DURATION}ms")
-                bufferSize = QueueManagerPool.DEFAULT_BUFFER_DURATION
+                log.warn("Buffer size of ${bufferSize}ms is illegal. Defaulting to ${DEFAULT_BUFFER_DURATION}ms")
+                bufferSize = DEFAULT_BUFFER_DURATION
             }
             try {
                 setFramePollerFactory(
                     GapAwareUdpQueueFramePollerFactory(
-                        QueueManagerPool(
+                        UdpQueuePool(
                             Runtime.getRuntime().availableProcessors(),
                             bufferSize
                         )
@@ -122,18 +122,19 @@ interface SkippableFrameProvider : AudioFrameProvider {
     fun skipFrame()
 }
 
-class GapAwareUdpQueueFramePollerFactory(private val pool: QueueManagerPool) : FramePollerFactory {
+class GapAwareUdpQueueFramePollerFactory(private val pool: UdpQueuePool) : FramePollerFactory {
     override fun createFramePoller(codec: CodecInstance, connection: MediaConnection): AbstractFramePoller? =
         if (codec.info is OpusCodecInfo) GapAwareUdpQueueOpusFramePoller(pool, codec, connection) else null
 }
 
 /* koe numbers RTP timestamps by packets sent, so once the native queue drains the Discord client reads the silence as network delay */
 private class GapAwareUdpQueueOpusFramePoller(
-    private val pool: QueueManagerPool,
+    private val pool: UdpQueuePool,
     codec: CodecInstance,
     connection: MediaConnection
 ) : AbstractOpusFramePoller(connection, codec) {
-    private var queue = pool.nextWrapper
+    private var queue = pool.nextQueue()
+    private var sentPackets: SentPackets? = null
     private var lastAddress: InetSocketAddress? = null
     private var cadenceStartNanos = 0L
     private var cadenceFrames = 0L
@@ -144,6 +145,13 @@ private class GapAwareUdpQueueOpusFramePoller(
     override fun getPollsPerTick() = queue.remainingCapacity
 
     override fun canSendFrame() = connection.connectionHandler is DiscordUDPConnection
+
+    @Synchronized
+    override fun stop() {
+        super.stop()
+        sentPackets?.close()
+        sentPackets = null
+    }
 
     /* koe polls no frame until the DAVE key is ready, which never comes while the bot is alone in the channel, and Lavaplayer cleans up a player nobody polls for a minute: past a short wait, frames are skipped in real time so the track keeps playing */
     override fun pollAndSend(): Boolean {
@@ -186,7 +194,7 @@ private class GapAwareUdpQueueOpusFramePoller(
         val packet = handler.createPacket(codec.type, codec.payloadType, timestamp + offset, buf, len, false) ?: return
         try {
             if (!sameAddress) {
-                if (lastAddress != null) queue = pool.nextWrapper
+                if (lastAddress != null) queue = pool.nextQueue()
                 lastAddress = address
             }
             if (restart) {
@@ -195,7 +203,14 @@ private class GapAwareUdpQueueOpusFramePoller(
             }
             cadenceFrames++
             timestampOffset = offset
-            queue.queuePacket(packet.nioBuffer(), address)
+            synchronized(this) {
+                if (isPolling && sentPackets?.handler !== handler) {
+                    sentPackets?.close()
+                    sentPackets = queue.track(handler, address)
+                }
+                sentPackets?.add(packet)
+            }
+            queue.queuePacket(packet, address)
         } finally {
             packet.release()
         }
