@@ -6,7 +6,7 @@ SonaLink is a standalone server that sends audio to Discord, so the audio never 
 
 It keeps Lavalink's v4 REST and WebSocket API and its plugin API: your client and your plugins connect unchanged.
 
-Full documentation: **[docs.sonarahq.dev](https://docs.sonarahq.dev/get-started.html)**
+Full documentation: **[docs.sonarahq.dev](https://docs.sonarahq.dev/get-started)**
 
 ## Getting started
 
@@ -20,7 +20,7 @@ docker run -d --name sonalink -p 2333:2333 -v ./application.yml:/opt/Lavalink/ap
 
 With Java 25 or newer, download `SonaLink.jar` and `start.bat` or `start.sh` from the [latest release](https://github.com/SonaraHQ/SonaLink/releases/latest) into the same folder. Double-click `start.bat` on Windows, or run `sh start.sh` on Linux and macOS. On Alpine Linux, download `SonaLink-musl.jar` and rename it to `SonaLink.jar`.
 
-Then connect any [Lavalink client](https://lavalink.dev/clients). The [SonaLink page](https://docs.sonarahq.dev/sonalink.html) lists the other Docker tags, and [Move from Lavalink](https://docs.sonarahq.dev/from-lavalink.html) helps you replace an existing server.
+Then connect any [Lavalink client](https://lavalink.dev/clients). The [SonaLink page](https://docs.sonarahq.dev/sonalink) lists the other Docker tags, and [Move from Lavalink](https://docs.sonarahq.dev/from-lavalink) helps you replace an existing server.
 
 ## Changes from Lavalink
 
