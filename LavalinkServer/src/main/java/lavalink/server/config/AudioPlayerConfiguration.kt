@@ -87,6 +87,14 @@ class AudioPlayerConfiguration {
                 it.opusEncodingQuality = qualitySetting
             }
 
+            serverConfig.opusBitrateKbps?.let { opusBitrate ->
+                it.opusBitrateKbps = opusBitrate
+                if (it.opusBitrateKbps != opusBitrate) {
+                    log.warn("Opus bitrate of ${opusBitrate}kbps is not within the range of ${AudioConfiguration.OPUS_BITRATE_KBPS_MIN} to ${AudioConfiguration.OPUS_BITRATE_KBPS_MAX}. Using ${it.opusBitrateKbps}kbps")
+                }
+                log.debug("Setting opusBitrateKbps to ${it.opusBitrateKbps}")
+            }
+
             serverConfig.resamplingQuality?.let { resamplingQuality ->
                 log.debug("Setting resamplingQuality to $resamplingQuality")
                 it.resamplingQuality = resamplingQuality

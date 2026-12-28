@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.dokka") version "2.3.1" apply false
     id("org.jetbrains.dokka-javadoc") version "2.3.1" apply false
     id("com.gorylenko.gradle-git-properties") version "4.0.2"
-    id("org.springframework.boot") version "4.2.0" apply false
+    id("org.springframework.boot") version "4.2.1" apply false
     id("com.adarshr.test-logger") version "4.0.0"
     id("org.jetbrains.kotlin.jvm") version "2.5.0"
     id("org.jetbrains.kotlin.plugin.allopen") version "2.5.0"
@@ -23,11 +23,17 @@ allprojects {
 
     repositories {
         mavenCentral() // main maven repo
-        mavenLocal()   // useful for developing
-        maven("https://m2.dv8tion.net/releases")
-        maven("https://maven.lavalink.dev/releases")
-        maven("https://maven.lavalink.dev/snapshots")
-        maven("https://jitpack.io") // build projects directly from GitHub
+
+        // Each group comes from its own repository only, so nobody can slip in a library under the same name elsewhere.
+        // A SonaPlayer published to the local repository goes before the one JitPack builds from GitHub.
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://jitpack.io"))
+            filter { includeGroup("com.github.SonaraHQ.SonaPlayer") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.lavalink.dev/releases") }
+            filter { includeGroup("dev.arbjerg") }
+        }
     }
 
     // Libraries like lavadsp depend on Lavaplayer's own artifacts. SonaPlayer has the same classes, so use it for

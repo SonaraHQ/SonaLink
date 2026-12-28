@@ -41,6 +41,7 @@ import org.springframework.web.socket.adapter.standard.StandardWebSocketSession
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.SocketException
+import java.net.UnknownHostException
 import java.util.*
 import java.util.concurrent.*
 import java.util.concurrent.atomic.AtomicBoolean
@@ -282,6 +283,10 @@ class SocketContext(
         override fun gatewayError(cause: Throwable) {
             if (cause.javaClass == SocketException::class.java || cause.javaClass.name == "io.netty.channel.unix.Errors\$NativeIoException") {
                 log.info("Voice gateway connection for guild {} was reset by Discord: {}", player.guildId, cause.message)
+                return
+            }
+            if (cause is UnknownHostException) {
+                log.warn("Could not resolve the Discord voice server for guild {}: {}", player.guildId, cause.message)
                 return
             }
             log.error("Koe encountered a voice gateway exception for guild ${player.guildId}", cause)

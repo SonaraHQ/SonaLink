@@ -3,6 +3,40 @@
 Each release usually includes various fixes and improvements.
 The most noteworthy of these, as well as any features and breaking changes, are listed here.
 
+# SonaLink v1.4.0
+**Check your client if it corrects the position under the timescale filter:** SonaLink now reports the right one, so the client must stop, or it counts the speed twice.
+
+Uses [SonaPlayer `1.1.0`](https://github.com/SonaraHQ/SonaPlayer/releases/tag/1.1.0).
+
+## Filters
+* The position follows the track with a timescale, like nightcore or slowmo. At speed 1.5, a sound at 4:00 was reported at 2:40. Seeks, end times and live lyrics are right too
+* A filter change is heard after about half a second instead of `frameBufferDurationMs` (5 seconds by default), and the client has no seek to send. It still waits in the last seconds of a track and with `nonAllocatingFrameBuffer`
+
+## Sound
+* Audio packets lost on the way to Discord are sent again when Discord asks for them. The Prometheus metric `lavalink_voice_packets_resent_total` counts them
+* Added the `opusBitrateKbps` config option, from 6 to 510. Encoded audio is now at `128` kbps by default, up from about 99, for about 5% more CPU. Opus tracks played without filters or volume changes keep their own bitrate
+* Updated the audio codecs, with Opus 1.6.1
+
+## Fixes
+* A request to play a track sometimes got its answer only when the track ended
+* Ogg files can start from a position, and Ogg radios go on after a lost connection
+* Some seeks in MP3 tracks lost a bit of audio and printed `Frankenstein stream?` in the console
+* A voice server that cannot be resolved takes one line in the log instead of a full stack trace
+
+## Memory
+* Voice connections reserve less memory. The gain grows with the number of CPU threads: on a machine with 32 threads and 100 players, two changes saved about 240 MB and 110 MB. With 4 cores, don't expect a difference
+
+## Security
+* The request log hides voice tokens, the `refreshToken` and `poToken` of the youtube-source plugin, and the body of `/v4/sonara/config`
+* The jars of a release are attested: `gh attestation verify SonaLink.jar -R SonaraHQ/SonaLink` proves that this repository built them
+* Added a [security policy](SECURITY.md)
+
+## Project
+* Updated Spring Boot to 4.2.1, libdave to 0.2.1, and Spring Cloud Config, Logback, Sentry and Gradle
+* The build takes each library from its own repository, and fails when the API for plugins and clients changes by accident
+* The `protocol` module is no longer built for JavaScript
+* Corrected the [hardware table](README.md#hardware-support): Java 25 doesn't exist for 32-bit Intel and AMD systems
+
 # SonaLink v1.3.1
 * Switched to [SonaPlayer `1.0.3`](https://github.com/SonaraHQ/SonaPlayer/releases/tag/1.0.3). It adds:
   * Loud peaks no longer flip to the opposite sign from 400% volume up
