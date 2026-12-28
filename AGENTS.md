@@ -33,6 +33,8 @@ You need JDK 25.
 ./gradlew build
 ```
 
+The build fails when the public API of `protocol/` or `plugin-api/` changes, because clients and plugins depend on it. If the change is meant to be there and breaks nobody, run `./gradlew updateKotlinAbi` and commit the `.api` files.
+
 A build that passes doesn't prove that audio plays. Start `LavalinkServer/build/libs/SonaLink.jar` with an `application.yml`, connect a client and play a track. If you couldn't do that, say which parts you didn't test.
 
 ## Commits and pull requests
