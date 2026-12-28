@@ -122,6 +122,9 @@ object Launcher {
             return
         }
 
+        /* koe connects to the voice gateway with the default allocator of Netty, which keeps memory for each thread */
+        System.getProperties().putIfAbsent("io.netty.allocator.type", "unpooled")
+
         val parent = launchPluginBootstrap(args)
         launchMain(parent, args)
     }
