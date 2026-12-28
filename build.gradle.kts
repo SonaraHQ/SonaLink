@@ -23,11 +23,17 @@ allprojects {
 
     repositories {
         mavenCentral() // main maven repo
-        mavenLocal()   // useful for developing
-        maven("https://m2.dv8tion.net/releases")
-        maven("https://maven.lavalink.dev/releases")
-        maven("https://maven.lavalink.dev/snapshots")
-        maven("https://jitpack.io") // build projects directly from GitHub
+
+        // Each group comes from its own repository only, so nobody can slip in a library under the same name elsewhere.
+        // A SonaPlayer published to the local repository goes before the one JitPack builds from GitHub.
+        exclusiveContent {
+            forRepositories(mavenLocal(), maven("https://jitpack.io"))
+            filter { includeGroup("com.github.SonaraHQ.SonaPlayer") }
+        }
+        exclusiveContent {
+            forRepository { maven("https://maven.lavalink.dev/releases") }
+            filter { includeGroup("dev.arbjerg") }
+        }
     }
 
     // Libraries like lavadsp depend on Lavaplayer's own artifacts. SonaPlayer has the same classes, so use it for
