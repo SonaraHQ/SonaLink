@@ -21,9 +21,9 @@ dependencyResolutionManagement {
 }
 
 fun VersionCatalogBuilder.spring() {
-    version("spring-boot", "4.2.0")
+    version("spring-boot", "4.2.1")
 
-    library("spring-cloud-config", "org.springframework.cloud", "spring-cloud-starter-config").version("5.1.0")
+    library("spring-cloud-config", "org.springframework.cloud", "spring-cloud-starter-config").version("5.1.1")
 
     library("spring-boot", "org.springframework.boot", "spring-boot").versionRef("spring-boot")
     library("spring-boot-webmvc", "org.springframework.boot", "spring-boot-starter-webmvc").versionRef("spring-boot")
@@ -46,7 +46,7 @@ fun VersionCatalogBuilder.voice() {
     library("koe", "moe.kyokobot.koe", "core").versionRef("koe")
 
 
-	version("libdave", "0.2.0")
+	version("libdave", "0.2.1")
 	library("libdave-impl-ffm", "moe.kyokobot.libdave", "impl-ffm").versionRef("libdave")
 	val libDavePlatforms = listOf("linux-x86-64", "linux-x86", "linux-aarch64", "linux-arm", "linux-musl-x86-64", "linux-musl-x86", "linux-musl-aarch64", "linux-musl-arm", "win-x86-64", "win-x86", "win-aarch64", "darwin")
 	libDavePlatforms.forEach {
@@ -80,8 +80,8 @@ fun VersionCatalogBuilder.common() {
 
     library("kotlinx-serialization-json", "org.jetbrains.kotlinx", "kotlinx-serialization-json").version("1.13.0")
 
-    library("logback", "ch.qos.logback", "logback-classic").version("1.6.8")
-    library("sentry-logback", "io.sentry", "sentry-logback").version("8.67.0")
+    library("logback", "ch.qos.logback", "logback-classic").version("1.6.10")
+    library("sentry-logback", "io.sentry", "sentry-logback").version("8.69.1")
 }
 
 fun VersionCatalogBuilder.other() {

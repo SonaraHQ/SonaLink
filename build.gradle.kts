@@ -6,7 +6,7 @@ plugins {
     id("org.jetbrains.dokka") version "2.3.1" apply false
     id("org.jetbrains.dokka-javadoc") version "2.3.1" apply false
     id("com.gorylenko.gradle-git-properties") version "4.0.2"
-    id("org.springframework.boot") version "4.2.0" apply false
+    id("org.springframework.boot") version "4.2.1" apply false
     id("com.adarshr.test-logger") version "4.0.0"
     id("org.jetbrains.kotlin.jvm") version "2.5.0"
     id("org.jetbrains.kotlin.plugin.allopen") version "2.5.0"
