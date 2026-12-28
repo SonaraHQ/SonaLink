@@ -35,30 +35,25 @@ SonaLink includes the fixes and features of Lavalink 4.3.0.
 
 The [changelog](CHANGELOG.md) covers each release.
 
-## Hardware Support
+## Hardware support
 
-Linux on AMD64 with OpenJDK or Zulu is the supported platform. Others work on a best-effort basis:
+SonaLink needs Java 25. Linux on x86-64 with OpenJDK or Zulu is the supported platform, and the others work on a best-effort basis:
 
-| Operating System | Architecture | DAVE | Lavaplayer | JDA-NAS | Timescale | AVX2  |
-|------------------|--------------|------|------------|---------|-----------|-------|
-| Linux            | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
-| Linux            | x86          | ✅    | ✅          | ✅       | ✅         | ✅     |
-| Linux            | arm          | ✅    | ✅          | ✅       | ✅         | ❌     |
-| Linux            | armhf        | ✅    | ✅          | ❌       | ❌         | ❌     |
-| Linux            | aarch32      | ✅    | ✅          | ❌       | ❌         | ❌     |
-| Linux            | aarch64      | ✅    | ✅          | ✅       | ✅         | ❌     |
-| Linux musl       | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
-| Linux musl       | aarch64      | ✅    | ✅          | ✅       | ✅         | ❌     |
-| Windows          | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
-| Windows          | x86          | ✅    | ✅          | ✅       | ✅         | ✅     |
-| Windows          | aarch64      | ✅    | ❌[^1]      | ✅       | ❌[^1]     | ❌[^1] |
-| macOS            | x86-64       | ✅    | ✅          | ✅       | ✅         | ✅     |
-| macOS            | aarch64e     | ✅    | ✅          | ✅       | ✅         | ❌     |
+| Operating system | Architecture | DAVE | SonaPlayer | JDA-NAS | Timescale |
+|------------------|--------------|------|------------|---------|-----------|
+| Linux            | x86-64       | ✅    | ✅          | ✅       | ✅         |
+| Linux            | aarch64      | ✅    | ✅          | ✅       | ✅         |
+| Linux            | arm (32-bit) | ✅    | ✅          | ✅       | ✅         |
+| Linux musl       | x86-64       | ✅    | ✅          | ✅       | ✅         |
+| Linux musl       | aarch64      | ✅    | ✅          | ✅       | ✅         |
+| Windows          | x86-64       | ✅    | ✅          | ✅       | ✅         |
+| Windows          | aarch64      | ✅    | ❌[^1]      | ✅       | ❌[^1]     |
+| macOS            | x86-64       | ✅    | ✅          | ✅       | ✅         |
+| macOS            | aarch64      | ✅    | ✅          | ✅       | ✅         |
 
-[^1]: Windows on ARM is not natively supported, but seems to work fine with x86-64 JVMs & emulation.
+[^1]: Use the x86-64 version of Java, which Windows on ARM emulates.
 
-> [!NOTE]
-> The minimum supported version for glibc in DAVE is 2.35 (Ubuntu 22.04).
+For 32-bit ARM, [Liberica](https://bell-sw.com/pages/downloads/) offers Java 25. DAVE needs glibc 2.35 (Ubuntu 22.04) or newer on Linux.
 
 ## Contributing
 
