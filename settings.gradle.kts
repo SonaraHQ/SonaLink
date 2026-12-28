@@ -36,7 +36,7 @@ fun VersionCatalogBuilder.spring() {
 
 fun VersionCatalogBuilder.voice() {
     // SonaPlayer, our Lavaplayer fork: https://github.com/SonaraHQ/SonaPlayer
-    version("lavaplayer", "cb8293f6c1")
+    version("lavaplayer", "1.1.0")
     version("koe", "3.2.0")
 
     library("lavaplayer", "com.github.SonaraHQ.SonaPlayer", "lavaplayer").versionRef("lavaplayer")

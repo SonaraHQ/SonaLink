@@ -29,6 +29,8 @@ SonaLink includes the fixes and features of Lavalink 4.3.0.
 - Pauses, skips and gaps between tracks no longer build up delay in Discord clients, which then sped playback up to catch up.
 - Discord gets the speaking stop signal again (`lavalink.server.sendSpeakingStop`, on by default).
 - [SonaPlayer](https://github.com/SonaraHQ/SonaPlayer#readme) replaces Lavaplayer, with fixes that are still waiting upstream. Plugins built against Lavaplayer keep working.
+- The position stays right with nightcore or slowmo, and a filter change is heard after about half a second instead of 5.
+- Audio packets lost on the way to Discord are sent again when Discord asks for them.
 - The server starts when a plugin repository is unreachable, and keeps the installed plugin.
 - It runs on Java 25, Spring Boot 4.2 and Kotlin 2.5.
 - The built-in YouTube source is gone: use the [youtube-source plugin](https://github.com/lavalink-devs/youtube-source#plugin). So are the deprecated top-level `encodedTrack` and `identifier` fields of the player update: use `track`.
