@@ -92,6 +92,8 @@ class FilterChain(
 
     val isEnabled get() = buildList().any { it.isEnabled }
 
+    override fun getSpeed() = timescale?.let { it.speed * it.rate } ?: 1.0
+
     override fun buildChain(
         track: AudioTrack?,
         format: AudioDataFormat,
