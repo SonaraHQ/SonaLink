@@ -4,6 +4,7 @@ import com.sedmelluq.lava.common.natives.architecture.DefaultArchitectureTypes
 import com.sedmelluq.lava.common.natives.architecture.DefaultOperatingSystemTypes
 import com.sedmelluq.lava.common.natives.architecture.SystemType
 import io.netty.buffer.ByteBuf
+import io.netty.buffer.PooledByteBufAllocator
 import moe.kyokobot.koe.KoeOptions
 import moe.kyokobot.koe.MediaConnection
 import moe.kyokobot.koe.codec.CodecInstance
@@ -26,6 +27,9 @@ import java.net.InetSocketAddress
 private const val FRAME_NANOS = OpusCodecInfo.FRAME_DURATION * 1_000_000L
 private const val DAVE_WAIT_NANOS = 2_000_000_000L
 private const val DEFAULT_BUFFER_DURATION = 400
+
+/* 128 KB instead of 4 MB: koe sends from two threads per core, and each one reserves a chunk for packets of about 1 KB */
+private const val PACKET_CHUNK_ORDER = 4
 
 @Configuration
 class KoeConfiguration(val serverConfig: ServerConfig) {
@@ -60,6 +64,18 @@ class KoeConfiguration(val serverConfig: ServerConfig) {
         setEnableDAVELogSink(koe.daveLogging)
         setGatewayConnectTimeout(koe.gatewayConnectTimeoutMs)
         setVerifyWSSHostname(koe.verifyWSSHostname)
+        setByteBufAllocator(
+            PooledByteBufAllocator(
+                false,
+                PooledByteBufAllocator.defaultNumHeapArena(),
+                PooledByteBufAllocator.defaultNumDirectArena(),
+                PooledByteBufAllocator.defaultPageSize(),
+                minOf(PACKET_CHUNK_ORDER, PooledByteBufAllocator.defaultMaxOrder()),
+                PooledByteBufAllocator.defaultSmallCacheSize(),
+                PooledByteBufAllocator.defaultNormalCacheSize(),
+                PooledByteBufAllocator.defaultUseCacheForAllThreads()
+            )
+        )
 
         val systemType: SystemType? = try {
             SystemType(DefaultArchitectureTypes.detect(), DefaultOperatingSystemTypes.detect())
