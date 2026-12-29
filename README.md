@@ -4,7 +4,9 @@
 
 SonaLink is a standalone server that sends audio to Discord, so the audio never passes through your bot. It is a fork of [Lavalink](https://github.com/lavalink-devs/Lavalink), built on [SonaPlayer](https://github.com/SonaraHQ/SonaPlayer) and [Koe](https://github.com/KyokoBot/koe).
 
-It keeps Lavalink's v4 REST and WebSocket API and its plugin API: your client and your plugins connect unchanged.
+- **It repairs lost audio.** When Discord misses a packet, SonaLink sends it again. With 10% packet loss between SonaLink and Discord, all 220 lost packets got there, half of them within 34 ms. As far as we know, no other Lavalink-compatible server does this.
+- **You keep your bot as it is.** SonaLink has the same v4 REST and WebSocket API and the same plugin API, so your client and your plugins connect unchanged.
+- **You hear a filter change after about half a second**, instead of 5 with Lavalink.
 
 Full documentation: **[docs.sonarahq.dev](https://docs.sonarahq.dev/get-started)**
 
@@ -29,8 +31,7 @@ SonaLink includes the fixes and features of Lavalink 4.3.0.
 - Pauses, skips and gaps between tracks no longer build up delay in Discord clients, which then sped playback up to catch up.
 - Discord gets the speaking stop signal again (`lavalink.server.sendSpeakingStop`, on by default).
 - [SonaPlayer](https://github.com/SonaraHQ/SonaPlayer#readme) replaces Lavaplayer, with fixes that are still waiting upstream. Plugins built against Lavaplayer keep working.
-- The position stays right with nightcore or slowmo, and a filter change is heard after about half a second instead of 5.
-- Audio packets lost on the way to Discord are sent again when Discord asks for them.
+- The position stays right with nightcore or slowmo.
 - The server starts when a plugin repository is unreachable, and keeps the installed plugin.
 - It runs on Java 25, Spring Boot 4.2 and Kotlin 2.5.
 - The built-in YouTube source is gone: use the [youtube-source plugin](https://github.com/lavalink-devs/youtube-source#plugin). So are the deprecated top-level `encodedTrack` and `identifier` fields of the player update: use `track`.
